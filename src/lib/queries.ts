@@ -4,6 +4,13 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 
+const usuarioMiembroSelect = {
+  nombre: true,
+  apellidos: true,
+  dni: true,
+  celular: true,
+} satisfies Prisma.UsuarioSelect;
+
 export async function requireFamilia() {
   const session = await getSession();
   if (!session || session.tipo !== "familia") redirect("/");
@@ -197,4 +204,44 @@ export async function getNombreResponsable(responsableId: string) {
     select: { usuario: { select: { nombre: true, apellidos: true } } },
   });
   return `${r.usuario.nombre} ${r.usuario.apellidos}`;
+}
+
+export async function getBolsasAdminConComite(adminId: string, q?: string) {
+  const busqueda = q?.trim();
+
+  const bolsas = await prisma.bolsa.findMany({
+    where: {
+      adminId,
+      ...(busqueda && {
+        OR: [
+          { nombre: { contains: busqueda, mode: "insensitive" } },
+          { responsables: { some: { usuario: { dni: { contains: busqueda } } } } },
+        ],
+      }),
+    },
+    orderBy: { createdDate: "desc" },
+    include: {
+      responsables: {
+        include: { usuario: { select: usuarioMiembroSelect } },
+        orderBy: { cargo: "asc" },
+      },
+    },
+  });
+
+  const coincideDni = (dni: string) => !!busqueda && dni.includes(busqueda);
+
+  return bolsas.map((b) => ({
+    id: b.id,
+    nombre: b.nombre,
+    colegio: b.colegio,
+    codigoInvitacion: b.codigoInvitacion,
+    codigoPublico: b.codigoPublico,
+    createdDate: b.createdDate,
+    responsables: b.responsables.map((r) => ({
+      id: r.id,
+      cargo: r.cargo,
+      ...r.usuario,
+      coincide: coincideDni(r.usuario.dni),
+    })),
+  }));
 }
