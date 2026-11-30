@@ -2,14 +2,73 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
+/*
+ * Nuestra Bolsa solo tiene tema claro. Se mantiene la variante `dark`
+ * ligada a la clase `.dark` (que nunca se aplica) para que las clases
+ * `dark:` de los componentes de shadcn no se activen con el modo oscuro
+ * del sistema.
+ */
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
+  /* Tokens de Nuestra Bolsa → utilidades (bg-surface, text-ink, border-line…) */
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-tint: var(--surface-tint);
+  --color-surface-deep: var(--surface-deep);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-brand: var(--brand);
+  --color-brand-hover: var(--brand-hover);
+  --color-brand-deep: var(--brand-deep);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-bright: var(--brand-bright);
+  --color-on-brand: var(--on-brand);
+  --color-sun: var(--sun);
+  --color-sun-soft: var(--sun-soft);
+  --color-sun-ink: var(--sun-ink);
+  --color-clay: var(--clay);
+  --color-clay-soft: var(--clay-soft);
+  --color-clay-ink: var(--clay-ink);
+  --color-line: var(--line);
+  --color-border-strong: var(--border-strong);
+  --color-focus: var(--focus);
+
+  /* Variables semánticas de shadcn */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans);
-  --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans);
+  /* Fuentes: font-sans = Atkinson Hyperlegible, font-display / font-heading = Fraunces */
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+  --font-heading: var(--font-display);
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Escala tipográfica: text-display, text-title-1, text-amount, text-body… */
+  --text-display: 44px;
+  --text-display--line-height: 48px;
+  --text-display--letter-spacing: -0.5px;
+  --text-display--font-weight: 600;
+  --text-title-1: 32px;
+  --text-title-1--line-height: 38px;
+  --text-title-1--font-weight: 600;
+  --text-title-2: 24px;
+  --text-title-2--line-height: 30px;
+  --text-title-2--font-weight: 600;
+  --text-amount: 56px;
+  --text-amount--line-height: 60px;
+  --text-amount--font-weight: 600;
+  --text-body-lg: 20px;
+  --text-body-lg--line-height: 30px;
+  --text-body: 18px;
+  --text-body--line-height: 28px;
+  --text-label: 16px;
+  --text-label--line-height: 24px;
+  --text-label--font-weight: 700;
+  --text-button: 20px;
+  --text-button--line-height: 24px;
+  --text-button--font-weight: 700;
+  --text-caption: 14px;
+  --text-caption--line-height: 20px;
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -39,92 +98,133 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) * 0.6);
-  --radius-md: calc(var(--radius) * 0.8);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) * 1.4);
-  --radius-2xl: calc(var(--radius) * 1.8);
-  --radius-3xl: calc(var(--radius) * 2.2);
-  --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Radios: rounded-sm 8 · rounded-md 16 · rounded-lg 24 · rounded-pill */
+  --radius-sm: var(--radius-sm);
+  --radius-md: var(--radius-md);
+  --radius-lg: var(--radius-lg);
+  --radius-xl: var(--radius-lg);
+  --radius-2xl: var(--radius-lg);
+  --radius-3xl: var(--radius-lg);
+  --radius-4xl: var(--radius-lg);
+  --radius-pill: var(--radius-pill);
+
+  /* Sombra única: shadow-card */
+  --shadow-card: var(--shadow-card);
+
+  /* Tamaños: h-tap / min-h-tap, size-icon-md, size-icon-lg, max-w-app */
+  --spacing-tap: var(--tap-min);
+  --spacing-icon-md: var(--icon-md);
+  --spacing-icon-lg: var(--icon-lg);
+  --container-app: var(--screen-max);
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --radius: 0.625rem;
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
+  /* color */
+  --surface: #fbf7f0;
+  --surface-raised: #ffffff;
+  --surface-tint: #e3f4f0;
+  --surface-deep: #0f3b38;
+  --ink: #0f2f2d;
+  --ink-muted: #46625f;
+  --brand: #0b7a73;
+  --brand-hover: #086660;
+  --brand-deep: #07524d;
+  --brand-soft: #cdeee8;
+  --brand-bright: #2cc5b4;
+  --on-brand: #ffffff;
+  --sun: #f5b83d;
+  --sun-soft: #fff0c9;
+  --sun-ink: #5e3f00;
+  --clay: #c8472b;
+  --clay-soft: #fce3da;
+  --clay-ink: #7e2410;
+  --line: #e1e9e4;
+  --border-strong: #6b8a86;
+  --focus: #0b7a73;
 
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.922 0 0);
-  --primary-foreground: oklch(0.205 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.556 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --sidebar: oklch(0.205 0 0);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.488 0.243 264.376);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.269 0 0);
-  --sidebar-accent-foreground: oklch(0.985 0 0);
-  --sidebar-border: oklch(1 0 0 / 10%);
-  --sidebar-ring: oklch(0.556 0 0);
+  /* tipografía (--font-fraunces y --font-atkinson los define next/font en layout.tsx) */
+  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  --font-body: var(--font-atkinson), "Segoe UI", system-ui, sans-serif;
+
+  /* espaciado (equivale a la escala de Tailwind: p-4 = 16px, gap-6 = 24px…) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+
+  /* radios */
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+  --radius: var(--radius-lg);
+
+  /* sombra y tamaños */
+  --shadow-card: 0 1px 2px rgba(15, 47, 45, 0.08), 0 6px 20px rgba(15, 47, 45, 0.07);
+  --tap-min: 56px;
+  --icon-md: 28px;
+  --icon-lg: 40px;
+  --screen-max: 480px;
+
+  /* shadcn → tokens de Nuestra Bolsa */
+  --background: var(--surface);
+  --foreground: var(--ink);
+  --card: var(--surface-raised);
+  --card-foreground: var(--ink);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--ink);
+  --primary: var(--brand);
+  --primary-foreground: var(--on-brand);
+  --secondary: var(--surface-raised);
+  --secondary-foreground: var(--ink);
+  --muted: var(--surface);
+  --muted-foreground: var(--ink-muted);
+  --accent: var(--surface-tint);
+  --accent-foreground: var(--brand-deep);
+  --destructive: var(--clay);
+  --border: var(--line);
+  --input: var(--border-strong);
+  --ring: var(--focus);
+  --chart-1: var(--brand);
+  --chart-2: var(--sun);
+  --chart-3: var(--clay);
+  --chart-4: var(--brand-bright);
+  --chart-5: var(--ink-muted);
+  --sidebar: var(--surface-raised);
+  --sidebar-foreground: var(--ink);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--on-brand);
+  --sidebar-accent: var(--surface-tint);
+  --sidebar-accent-foreground: var(--brand-deep);
+  --sidebar-border: var(--line);
+  --sidebar-ring: var(--focus);
+
+  color-scheme: light;
 }
 
 @layer base {
   * {
-    @apply border-border outline-ring/50;
-  }
-  body {
-    @apply bg-background text-foreground;
+    @apply border-border;
   }
   html {
     @apply font-sans;
+  }
+  body {
+    @apply bg-background text-body text-foreground;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 600;
+  }
+  :focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
   }
 }
