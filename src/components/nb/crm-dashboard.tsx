@@ -482,7 +482,7 @@ export function CrmDashboard({ bolsa, saldo, familias, pagos }: CrmDashboardProp
           <CardContent>
             <div className="font-display text-title-2">{formatSoles(saldo.saldo)}</div>
             <p className="mt-1 text-xs text-muted-foreground">
-              Gastos pagados: {formatSoles(saldo.totalPagado)}
+              Retiros: {formatSoles(saldo.totalPagado)}
             </p>
           </CardContent>
         </Card>

@@ -27,7 +27,7 @@ export default async function PagosFamiliaPage() {
             <p className="font-display text-title-2">{formatSoles(saldo.totalAportado)}</p>
           </div>
           <div>
-            <p className="text-muted-foreground">Pagado</p>
+            <p className="text-muted-foreground">Retirado</p>
             <p className="font-display text-title-2">{formatSoles(saldo.totalPagado)}</p>
           </div>
           <div>

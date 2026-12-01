@@ -44,7 +44,7 @@ export function DescargarReporteGastos({
     doc.setTextColor(20);
     doc.setFontSize(11);
     doc.text(`Aportado: S/ ${totalAportado.toFixed(2)}`, 20, 48);
-    doc.text(`Pagado: S/ ${totalPagado.toFixed(2)}`, 80, 48);
+    doc.text(`Retirado: S/ ${totalPagado.toFixed(2)}`, 80, 48);
     doc.text(`Saldo: S/ ${saldo.toFixed(2)}`, 140, 48);
 
     let y = 60;
