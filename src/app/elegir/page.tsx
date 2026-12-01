@@ -45,7 +45,7 @@ export default async function ElegirPage() {
   return (
     <main className="mx-auto w-full max-w-md flex-1 space-y-6 px-4 py-12">
       <div className="space-y-1">
-        <h1 className="text-2xl font-bold">Hola, {usuario.nombre}</h1>
+        <h1 className="text-title-1">Hola, {usuario.nombre}</h1>
         <p className="text-muted-foreground">¿A dónde quieres entrar?</p>
       </div>
 

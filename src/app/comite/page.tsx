@@ -26,7 +26,7 @@ export default async function ComitePage() {
   return (
     <main className="mx-auto max-w-3xl space-y-6 px-4 py-8">
       <div>
-        <h1 className="text-2xl font-bold">{bolsa.nombre}</h1>
+        <h1 className="text-title-1">{bolsa.nombre}</h1>
         <p className="text-muted-foreground">{bolsa.colegio}</p>
       </div>
 
@@ -34,19 +34,19 @@ export default async function ComitePage() {
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Saldo actual</CardDescription>
-            <CardTitle className="text-xl">{formatSoles(saldo.saldo)}</CardTitle>
+            <CardTitle className="text-title-2">{formatSoles(saldo.saldo)}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Aportado</CardDescription>
-            <CardTitle className="text-xl">{formatSoles(saldo.totalAportado)}</CardTitle>
+            <CardTitle className="text-title-2">{formatSoles(saldo.totalAportado)}</CardTitle>
           </CardHeader>
         </Card>
         <Card>
           <CardHeader className="pb-2">
             <CardDescription>Pagado</CardDescription>
-            <CardTitle className="text-xl">{formatSoles(saldo.totalPagado)}</CardTitle>
+            <CardTitle className="text-title-2">{formatSoles(saldo.totalPagado)}</CardTitle>
           </CardHeader>
         </Card>
       </div>

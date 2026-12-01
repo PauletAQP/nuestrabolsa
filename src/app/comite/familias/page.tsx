@@ -10,7 +10,7 @@ export default async function FamiliasPage() {
 
   return (
     <main className="mx-auto max-w-2xl space-y-4 px-4 py-8">
-      <h1 className="text-2xl font-bold">Familias y avance de aportes</h1>
+      <h1 className="text-title-1">Familias y avance de aportes</h1>
       {familias.length === 0 ? (
         <p className="text-sm text-muted-foreground">Todavía no se unió ninguna familia.</p>
       ) : (

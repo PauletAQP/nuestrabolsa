@@ -24,15 +24,15 @@ export default async function PagosFamiliaPage() {
         <CardContent className="grid grid-cols-3 gap-2 text-center text-sm">
           <div>
             <p className="text-muted-foreground">Aportado</p>
-            <p className="font-semibold">{formatSoles(saldo.totalAportado)}</p>
+            <p className="font-display text-title-2">{formatSoles(saldo.totalAportado)}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Pagado</p>
-            <p className="font-semibold">{formatSoles(saldo.totalPagado)}</p>
+            <p className="font-display text-title-2">{formatSoles(saldo.totalPagado)}</p>
           </div>
           <div>
             <p className="text-muted-foreground">Saldo</p>
-            <p className="font-semibold">{formatSoles(saldo.saldo)}</p>
+            <p className="font-display text-title-2">{formatSoles(saldo.saldo)}</p>
           </div>
         </CardContent>
       </Card>

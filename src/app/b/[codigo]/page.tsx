@@ -21,7 +21,7 @@ export default async function BolsaPublicaPage({ params }: { params: Promise<{ c
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="text-center space-y-1">
           <Badge variant="secondary">Vista pública de transparencia</Badge>
-          <h1 className="text-2xl font-bold">{bolsa.nombre}</h1>
+          <h1 className="text-title-1">{bolsa.nombre}</h1>
           <p className="text-muted-foreground">{bolsa.colegio}</p>
         </div>
 

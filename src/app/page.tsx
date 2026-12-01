@@ -13,7 +13,7 @@ export default async function Home() {
   return (
     <main className="flex-1 flex flex-col items-center justify-center px-4 py-12 gap-10">
       <div className="text-center space-y-2 max-w-md">
-        <h1 className="text-3xl font-bold tracking-tight">Nuestra Bolsa</h1>
+        <h1 className="text-display">Nuestra Bolsa</h1>
         <p className="text-muted-foreground">
           La bolsa común de tu salón, con transparencia total. Aporta la cuota de tu hijo o hija y
           mira en qué se gastó cada sol.

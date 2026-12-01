@@ -39,7 +39,7 @@ export default function SeguridadPage() {
     <main className="flex-1 px-4 py-12">
       <div className="mx-auto max-w-2xl space-y-8">
         <div className="space-y-2 text-center">
-          <h1 className="text-2xl font-bold">Cómo se protege tu información</h1>
+          <h1 className="text-title-1">Cómo se protege tu información</h1>
           <p className="text-muted-foreground">
             Nuestra Bolsa maneja dinero y datos de familias, así que la seguridad es la base del diseño.
           </p>

@@ -13,7 +13,7 @@ export function TopNav({
   return (
     <header className="border-b bg-background">
       <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-        <Link href="/" className="font-semibold">
+        <Link href="/" className="font-display font-semibold">
           {titulo}
         </Link>
         <nav className="flex flex-wrap items-center gap-1">

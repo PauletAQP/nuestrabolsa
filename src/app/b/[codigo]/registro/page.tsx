@@ -20,7 +20,7 @@ export default async function RegistroEncadenadoPage({ params }: { params: Promi
     <main className="flex-1 px-4 py-10">
       <div className="mx-auto max-w-2xl space-y-6">
         <div className="text-center space-y-1">
-          <h1 className="text-2xl font-bold">Registro encadenado</h1>
+          <h1 className="text-title-1">Registro encadenado</h1>
           <p className="text-muted-foreground">{bolsa.nombre}</p>
         </div>
 

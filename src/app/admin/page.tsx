@@ -66,7 +66,7 @@ export default async function AdminPage({
       />
       <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
         <div className="flex items-center justify-between">
-          <h1 className="text-2xl font-bold">Mis bolsas</h1>
+          <h1 className="text-title-1">Mis bolsas</h1>
           <Link href="/crear" className={buttonVariants()}>
             Crear bolsa
           </Link>

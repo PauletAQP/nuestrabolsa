@@ -398,7 +398,7 @@ export function CrmDashboard({ bolsa, saldo, familias, pagos }: CrmDashboardProp
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">CRM de la bolsa</h1>
+            <h1 className="text-title-1">CRM de la bolsa</h1>
             <Badge variant="outline" className="border-primary/20 bg-primary/5 text-xs text-primary">
               Comité
             </Badge>
@@ -447,7 +447,7 @@ export function CrmDashboard({ bolsa, saldo, familias, pagos }: CrmDashboardProp
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatSoles(metaTotal)}</div>
+            <div className="font-display text-title-2">{formatSoles(metaTotal)}</div>
             <p className="mt-1 text-xs text-muted-foreground">
               {bolsa.estudiantesEsperados ?? 0} alumnos · {formatSoles(bolsa.cuota)} por cuota
             </p>
@@ -464,7 +464,7 @@ export function CrmDashboard({ bolsa, saldo, familias, pagos }: CrmDashboardProp
           </CardHeader>
           <CardContent className="space-y-2">
             <div className="flex items-baseline justify-between">
-              <div className="text-2xl font-bold">{formatSoles(saldo.totalAportado)}</div>
+              <div className="font-display text-title-2">{formatSoles(saldo.totalAportado)}</div>
               <span className="text-xs font-semibold text-emerald-600">{porcentajeRecaudado}%</span>
             </div>
             <Progress value={porcentajeRecaudado} className="h-1.5" />
@@ -480,7 +480,7 @@ export function CrmDashboard({ bolsa, saldo, familias, pagos }: CrmDashboardProp
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{formatSoles(saldo.saldo)}</div>
+            <div className="font-display text-title-2">{formatSoles(saldo.saldo)}</div>
             <p className="mt-1 text-xs text-muted-foreground">
               Gastos pagados: {formatSoles(saldo.totalPagado)}
             </p>
@@ -496,7 +496,7 @@ export function CrmDashboard({ bolsa, saldo, familias, pagos }: CrmDashboardProp
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-amber-600 dark:text-amber-500">{formatSoles(totalPorCobrar)}</div>
+            <div className="font-display text-title-2 text-amber-600 dark:text-amber-500">{formatSoles(totalPorCobrar)}</div>
             <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
               <span className="font-semibold text-emerald-600">{familiasAlDia} al día</span> ·{" "}
               <span className="font-semibold text-amber-600">{familiasPendientes} pendientes</span>
