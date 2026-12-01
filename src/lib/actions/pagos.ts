@@ -14,7 +14,7 @@ const DIAS_VENCIMIENTO = 7;
 export async function proponerPagoAction(input: ProponerPagoInput): Promise<FormResult> {
   const session = await getSession();
   if (!session || session.tipo !== "responsable") {
-    return { ok: false, error: "Solo un responsable del comité puede proponer un pago" };
+    return { ok: false, error: "Solo un responsable del comité puede proponer un retiro" };
   }
   const parsed = proponerPagoSchema.safeParse(input);
   if (!parsed.success) {
