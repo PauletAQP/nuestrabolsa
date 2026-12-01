@@ -1,16 +1,9 @@
 import type { Metadata } from "next";
-import { Atkinson_Hyperlegible, Fraunces, Geist_Mono } from "next/font/google";
+import { Atkinson_Hyperlegible, Geist_Mono } from "next/font/google";
 import { Toaster } from "@/components/ui/sonner";
 import "./globals.css";
 
-// Títulos y montos.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
-  subsets: ["latin"],
-  weight: ["600"],
-});
-
-// Todo lo demás.
+// Única familia: texto, títulos (700) y montos (700).
 const atkinson = Atkinson_Hyperlegible({
   variable: "--font-atkinson",
   subsets: ["latin"],
@@ -32,7 +25,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="es"
-      className={`${fraunces.variable} ${atkinson.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${atkinson.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         {children}

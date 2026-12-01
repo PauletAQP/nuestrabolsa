@@ -37,9 +37,9 @@
   /* Variables semánticas de shadcn */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  /* Fuentes: font-sans = Atkinson Hyperlegible, font-display / font-heading = Fraunces */
+  /* Fuentes: una sola familia, Atkinson Hyperlegible (font-sans, font-display, font-heading) */
   --font-sans: var(--font-body);
-  --font-display: var(--font-display);
+  --font-display: var(--font-atkinson), "Segoe UI", system-ui, sans-serif;
   --font-heading: var(--font-display);
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
 
@@ -47,16 +47,16 @@
   --text-display: 44px;
   --text-display--line-height: 48px;
   --text-display--letter-spacing: -0.5px;
-  --text-display--font-weight: 600;
+  --text-display--font-weight: 700;
   --text-title-1: 32px;
   --text-title-1--line-height: 38px;
-  --text-title-1--font-weight: 600;
+  --text-title-1--font-weight: 700;
   --text-title-2: 24px;
   --text-title-2--line-height: 30px;
-  --text-title-2--font-weight: 600;
+  --text-title-2--font-weight: 700;
   --text-amount: 56px;
   --text-amount--line-height: 60px;
-  --text-amount--font-weight: 600;
+  --text-amount--font-weight: 700;
   --text-body-lg: 20px;
   --text-body-lg--line-height: 30px;
   --text-body: 18px;
@@ -143,8 +143,8 @@
   --border-strong: #6b8a86;
   --focus: #0b7a73;
 
-  /* tipografía (--font-fraunces y --font-atkinson los define next/font en layout.tsx) */
-  --font-display: var(--font-fraunces), Georgia, "Times New Roman", serif;
+  /* tipografía (--font-atkinson lo define next/font en layout.tsx) */
+  --font-display: var(--font-atkinson), "Segoe UI", system-ui, sans-serif;
   --font-body: var(--font-atkinson), "Segoe UI", system-ui, sans-serif;
 
   /* espaciado (equivale a la escala de Tailwind: p-4 = 16px, gap-6 = 24px…) */
@@ -221,7 +221,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    font-weight: 600;
+    font-weight: 700;
   }
   :focus-visible {
     outline: 3px solid var(--focus);

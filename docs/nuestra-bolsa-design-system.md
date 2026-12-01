@@ -42,7 +42,7 @@ La identidad debe sentirse como una **libreta bien llevada**, no como un banco n
 </svg>
 ```
 
-**Nombre.** No es un dibujo: se escribe como texto vivo en **Fraunces 600**, en dos líneas, junto al símbolo.
+**Nombre.** No es un dibujo: se escribe como texto vivo en **Atkinson Hyperlegible Bold (700)**, en dos líneas, junto al símbolo.
 
 - «Nuestra» en `ink` (`#0F2F2D`).
 - «Bolsa» en `brand` (`#0B7A73`).
@@ -101,15 +101,19 @@ El correcto es turquesa y el error es terracota, para no depender de verde contr
 
 ## 4. Tipografía
 
-- **Títulos y montos:** Fraunces (`display`).
-- **Todo lo demás:** Atkinson Hyperlegible (`body`).
+Una sola familia: **Atkinson Hyperlegible**.
+
+- **Títulos y montos:** Atkinson Hyperlegible Bold, 700 (`display`).
+- **Todo lo demás:** Atkinson Hyperlegible Regular, 400, y Bold, 700 (`body`).
+
+> **Nota:** el cero de Atkinson Hyperlegible lleva una raya (0 con barra). Es intencional, porque lo distingue de la letra O, y se mantiene en los montos.
 
 | Estilo | Tamaño / interlínea | Peso | Uso |
 | --- | --- | --- | --- |
-| `display` | 44 / 48 px, tracking −0,5 px | 600 | Título de bienvenida y portada. Una vez por pantalla. |
-| `title-1` | 32 / 38 px | 600 | Título de pantalla. |
-| `title-2` | 24 / 30 px | 600 | Título de sección. |
-| `amount` | 56 / 60 px | 600 | Saldo de la bolsa y monto de un pago. Siempre con `S/`. |
+| `display` | 44 / 48 px, tracking −0,5 px | 700 | Título de bienvenida y portada. Una vez por pantalla. |
+| `title-1` | 32 / 38 px | 700 | Título de pantalla. |
+| `title-2` | 24 / 30 px | 700 | Título de sección. |
+| `amount` | 56 / 60 px | 700 | Saldo de la bolsa y monto de un pago. Siempre con `S/`. |
 | `body-lg` | 20 / 30 px | 400 | Texto de lectura y tarjetas importantes. |
 | `body` | 18 / 28 px | 400 | Texto base. No bajar de 18 px en lectura. |
 | `label` | 16 / 24 px | 700 | Etiquetas de campos y de estados. |
@@ -251,7 +255,7 @@ Enlace al comprobante público de un movimiento. Es el único lugar que habla de
   --focus: #0b7a73;
 
   /* tipografía */
-  --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+  --font-display: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
   --font-body: "Atkinson Hyperlegible", "Segoe UI", system-ui, sans-serif;
 
   /* espaciado */
@@ -279,13 +283,13 @@ Enlace al comprobante público de un movimiento. Es el único lugar que habla de
 
 ```ts
 // app/layout.tsx
-import { Fraunces, Atkinson_Hyperlegible } from "next/font/google";
+import { Atkinson_Hyperlegible } from "next/font/google";
 
-const display = Fraunces({ subsets: ["latin"], weight: ["600"], variable: "--font-display" });
+// Una sola familia: 400 para texto, 700 para títulos y montos.
 const body = Atkinson_Hyperlegible({ subsets: ["latin"], weight: ["400", "700"], variable: "--font-body" });
 ```
 
-Aplica `className={`${display.variable} ${body.variable}`}` en `<html>` y usa `font-family: var(--font-body)` en `body`. Si usas Tailwind o shadcn, mapea estas variables en el tema (colores y radios) para que los componentes las tomen.
+Aplica `className={body.variable}` en `<html>` y usa `font-family: var(--font-body)` en `body`. Si usas Tailwind o shadcn, mapea estas variables en el tema (colores y radios) para que los componentes las tomen.
 
 ### Íconos
 
