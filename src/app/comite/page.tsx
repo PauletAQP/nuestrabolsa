@@ -45,7 +45,7 @@ export default async function ComitePage() {
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardDescription>Pagado</CardDescription>
+            <CardDescription>Retirado</CardDescription>
             <CardTitle className="text-title-2">{formatSoles(saldo.totalPagado)}</CardTitle>
           </CardHeader>
         </Card>

@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { FileUpload } from "@/components/nb/file-upload";
 import { proponerPagoAction } from "@/lib/actions/pagos";
 
-export function ProponerPagoForm() {
+export function ProponerRetiroForm() {
   const [proveedor, setProveedor] = useState("");
   const [cuentaProveedor, setCuentaProveedor] = useState("");
   const [monto, setMonto] = useState("");
@@ -61,10 +61,10 @@ export function ProponerPagoForm() {
       </div>
       <FileUpload id="comprobante" label="Foto de la cotización (privada, opcional)" onUploaded={setComprobanteUri} />
       <Button className="w-full" onClick={enviar} disabled={pending}>
-        {pending ? "Proponiendo..." : "Proponer pago"}
+        {pending ? "Proponiendo..." : "Proponer retiro"}
       </Button>
       <p className="text-xs text-muted-foreground">
-        El pago vence en 7 días si no se completan las 3 aprobaciones.
+        La solicitud de retiro vence en 7 días si no se completan las 3 aprobaciones.
       </p>
     </div>
   );

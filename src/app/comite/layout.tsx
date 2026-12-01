@@ -12,7 +12,7 @@ export default async function ComiteLayout({ children }: { children: React.React
         titulo="Nuestra Bolsa · Comité"
         links={[
           { href: "/comite", label: "Panel" },
-          { href: "/comite/proponer", label: "Proponer pago" },
+          { href: "/comite/proponer", label: "Proponer retiro" },
           { href: "/comite/aportes", label: "Pagos de padres" },
           { href: "/comite/familias", label: "Familias" },
           { href: "/comite/efectivo", label: "Efectivo" },
