@@ -3,6 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 
 const usuarioMiembroSelect = {
   nombre: true,
@@ -11,15 +12,22 @@ const usuarioMiembroSelect = {
   celular: true,
 } satisfies Prisma.UsuarioSelect;
 
+// La cookie puede apuntar a una bolsa o membresía que ya no existe (p. ej. tras recrear los datos).
+// Se comprueba una vez por petición y, si falta, se manda a /elegir para escoger de nuevo.
+const familiaExiste = cache(async (id: string) => !!(await prisma.familia.findUnique({ where: { id }, select: { id: true } })));
+const responsableExiste = cache(async (id: string) => !!(await prisma.responsable.findUnique({ where: { id }, select: { id: true } })));
+
 export async function requireFamilia() {
   const session = await getSession();
   if (!session || session.tipo !== "familia") redirect("/");
+  if (!(await familiaExiste(session.familiaId))) redirect("/elegir");
   return session;
 }
 
 export async function requireResponsable() {
   const session = await getSession();
   if (!session || session.tipo !== "responsable") redirect("/");
+  if (!(await responsableExiste(session.responsableId))) redirect("/elegir");
   return session;
 }
 
@@ -69,20 +77,30 @@ export async function getAportesBolsa(bolsaId: string) {
   return prisma.aporte.findMany({ where: { bolsaId }, orderBy: { fecha: "desc" } });
 }
 
-export async function getSaldoBolsa(bolsaId: string) {
-  const [aportes, pagos] = await Promise.all([
-    prisma.aporte.aggregate({
-      where: { bolsaId, estado: "confirmado" },
-      _sum: { monto: true },
-    }),
-    prisma.pago.aggregate({
-      where: { bolsaId, estado: "pagado" },
+type DbSaldo = Pick<Prisma.TransactionClient, "aporte" | "pago">;
+
+const aSoles = (n: number) => Math.round(n * 100) / 100;
+
+/**
+ * Saldo de la bolsa: lo aportado (confirmado) menos lo ya pagado. Nunca es negativo.
+ * `reservado` es lo comprometido en pagos pendientes que aún pueden aprobarse, y
+ * `disponible` es lo que todavía se puede proponer (saldo menos reservado).
+ * Acepta la transacción de Prisma para validar dentro de ella.
+ */
+export async function getSaldoBolsa(bolsaId: string, db: DbSaldo = prisma) {
+  const [aportes, pagos, pendientes] = await Promise.all([
+    db.aporte.aggregate({ where: { bolsaId, estado: "confirmado" }, _sum: { monto: true } }),
+    db.pago.aggregate({ where: { bolsaId, estado: "pagado" }, _sum: { monto: true } }),
+    db.pago.aggregate({
+      where: { bolsaId, estado: "pendiente", OR: [{ venceEn: null }, { venceEn: { gt: new Date() } }] },
       _sum: { monto: true },
     }),
   ]);
-  const totalAportado = Number(aportes._sum.monto ?? 0);
-  const totalPagado = Number(pagos._sum.monto ?? 0);
-  return { totalAportado, totalPagado, saldo: totalAportado - totalPagado };
+  const totalAportado = aSoles(Number(aportes._sum.monto ?? 0));
+  const totalPagado = aSoles(Number(pagos._sum.monto ?? 0));
+  const saldo = Math.max(0, aSoles(totalAportado - totalPagado));
+  const reservado = aSoles(Number(pendientes._sum.monto ?? 0));
+  return { totalAportado, totalPagado, saldo, reservado, disponible: Math.max(0, aSoles(saldo - reservado)) };
 }
 
 export async function getBolsa(bolsaId: string) {

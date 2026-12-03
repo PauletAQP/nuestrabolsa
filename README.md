@@ -45,3 +45,37 @@ integrantes del sistema:
 -Juan Diego Huanaco ,
 -Diego Bejarano ,
 -Jairo lajo .
+
+## Direcciones en testnet
+
+Todo se ancla en **Stellar testnet** (nunca mainnet). Cualquiera puede comprobar en el explorador que un código existía en la fecha de su transacción. Para crear la cuenta de la app: `pnpm stellar:setup` y copiar la clave secreta a `STELLAR_SECRET` (en `.env` y en Vercel; nunca en el repositorio).
+
+| Qué | Dirección | Explorador |
+| --- | --- | --- |
+| Cuenta de la app en testnet | `PENDIENTE` | `https://stellar.expert/explorer/testnet/account/PENDIENTE` |
+| ID del contrato | `PENDIENTE` | `PENDIENTE` |
+
+## Arquitectura
+
+El navegador habla con Next.js. Las acciones del servidor guardan todo en PostgreSQL (Prisma). Cada movimiento (aporte, pago, aprobación) se agrega a una cadena de códigos SHA-256 donde cada código incluye el anterior. Después de guardar, el servidor publica ese código como memo de una transacción en Stellar testnet, sin datos personales. Los pagos y aportes no se hacen en Stellar: solo se ancla el código.
+
+```mermaid
+flowchart LR
+  N[Navegador] --> X[Next.js]
+  X -->|Prisma| P[(PostgreSQL)]
+  X --> C[Cadena de códigos SHA-256]
+  C -->|memo hash, después del commit| S[Stellar testnet]
+  S -->|stellar.expert| N
+```
+
+## Uso de IA y código previo
+
+- Uso de IA: `PENDIENTE`
+- Código previo a la buildathon: `PENDIENTE`
+
+## Limitaciones conocidas
+
+- La cola de envíos a Stellar es por proceso: con varias instancias serverless puede haber choques de número de secuencia y reintentos (hasta 3 por envío).
+- Los aportes digitales (Yape, Plin, tarjeta) son de demostración: no mueven dinero real.
+- Si un anclaje falla, el movimiento queda guardado igual y se puede reintentar con `pnpm stellar:anclar-pendientes`.
+- Stellar testnet se reinicia de forma periódica: pasado un tiempo, las transacciones antiguas pueden dejar de aparecer en el explorador.

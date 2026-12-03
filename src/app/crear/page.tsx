@@ -1,21 +1,21 @@
 import { CrearBolsaWizard } from "@/components/nb/crear-bolsa-wizard";
-import { TopNav } from "@/components/nb/top-nav";
+import { PanelShell } from "@/components/nb/panel-shell";
 import { requireUsuario } from "@/lib/queries";
 
 export default async function CrearPage() {
   await requireUsuario(["admin"]);
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <TopNav
-        titulo="Nuestra Bolsa · Administrador"
-        links={[
-          { href: "/admin", label: "Panel" },
-          { href: "/elegir", label: "Mis bolsas" },
-        ]}
-      />
-      <main className="flex-1 flex items-center justify-center px-4 py-12">
+    <PanelShell
+      rol="Administrador"
+      links={[
+        { href: "/admin", label: "Mis bolsas", icono: "panel" },
+        { href: "/crear", label: "Crear bolsa", icono: "crear" },
+        { href: "/elegir", label: "Cambiar de panel", icono: "bolsas" },
+      ]}
+    >
+      <main className="flex flex-1 items-center justify-center px-4 py-12">
         <CrearBolsaWizard />
       </main>
-    </div>
+    </PanelShell>
   );
 }

@@ -42,3 +42,9 @@ next-env.d.ts
 
 # almacenamiento privado de archivos (DNI, actas, comprobantes)
 /private-storage
+
+# permitir la plantilla de variables (sin valores)
+!.env.example
+
+# Rust (contrato Soroban)
+contracts/**/target/

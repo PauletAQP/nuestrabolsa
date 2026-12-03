@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { TopNav } from "@/components/nb/top-nav";
+import { PanelShell } from "@/components/nb/panel-shell";
 import { BuscadorBolsas } from "@/components/nb/buscador-bolsas";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
@@ -56,14 +56,14 @@ export default async function AdminPage({
   const abiertas = bolsas.filter((b) => b.responsables.some((r) => r.coincide)).map((b) => b.id);
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <TopNav
-        titulo="Nuestra Bolsa · Administrador"
-        links={[
-          { href: "/crear", label: "Crear bolsa" },
-          { href: "/elegir", label: "Mis bolsas" },
-        ]}
-      />
+    <PanelShell
+      rol="Administrador"
+      links={[
+        { href: "/admin", label: "Mis bolsas", icono: "panel" },
+        { href: "/crear", label: "Crear bolsa", icono: "crear" },
+        { href: "/elegir", label: "Cambiar de panel", icono: "bolsas" },
+      ]}
+    >
       <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
         <div className="flex items-center justify-between">
           <h1 className="text-title-1">Mis bolsas</h1>
@@ -125,6 +125,6 @@ export default async function AdminPage({
           </Accordion>
         )}
       </main>
-    </div>
+    </PanelShell>
   );
 }

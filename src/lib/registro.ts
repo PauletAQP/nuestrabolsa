@@ -1,5 +1,7 @@
 import type { Prisma, TipoMovimiento } from "@prisma/client";
 import { computeChainCode } from "./crypto";
+import { prisma } from "./prisma";
+import { anclarEnStellar } from "./stellar";
 
 type Tx = Prisma.TransactionClient;
 
@@ -38,6 +40,28 @@ export async function appendRegistro(
       fuente: "demostracion",
     },
   });
+}
+
+/**
+ * Ancla en Stellar testnet el código de un registro ya guardado.
+ * Llamar SIEMPRE fuera de la transacción de Prisma. Nunca lanza: si Stellar falla,
+ * el registro queda como "demostracion" y se puede reintentar con `pnpm stellar:anclar-pendientes`.
+ */
+export async function anclarRegistro(registroId: string) {
+  try {
+    const registro = await prisma.registro.findUnique({ where: { id: registroId } });
+    if (!registro || registro.fuente === "stellar") return;
+
+    const anclaje = await anclarEnStellar(registro.codigo);
+    if (!anclaje) return;
+
+    await prisma.registro.update({
+      where: { id: registro.id },
+      data: { fuente: "stellar", enlaceVerificable: anclaje.enlace },
+    });
+  } catch (error) {
+    console.error(`No se pudo anclar el registro ${registroId} en Stellar:`, error);
+  }
 }
 
 /** Recalcula la cadena completa y dice si cada eslabón es consistente. */

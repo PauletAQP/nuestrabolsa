@@ -1,0 +1,56 @@
+name: Contrato Soroban
+
+on:
+  push:
+    paths: ["contracts/**", ".github/workflows/contrato.yml"]
+  pull_request:
+    paths: ["contracts/**", ".github/workflows/contrato.yml"]
+  workflow_dispatch:
+
+env:
+  STELLAR_CLI_VERSION: "30.0.1"
+
+jobs:
+  contrato:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: contracts/bolsa-fondo
+    steps:
+      - uses: actions/checkout@v4
+
+      # soroban-sdk 30 pide Rust 1.91 o superior; stable cumple.
+      - name: Rust
+        run: |
+          rustup toolchain install stable --profile minimal --target wasm32v1-none
+          rustup default stable
+          rustc --version
+
+      - uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cargo/registry
+            ~/.cargo/git
+            contracts/bolsa-fondo/target
+          key: cargo-${{ runner.os }}-${{ hashFiles('contracts/bolsa-fondo/Cargo.toml') }}
+
+      - name: Pruebas (cargo test)
+        run: cargo test
+
+      - name: Stellar CLI
+        run: |
+          curl -sSL "https://github.com/stellar/stellar-cli/releases/download/v${STELLAR_CLI_VERSION}/stellar-cli-${STELLAR_CLI_VERSION}-x86_64-unknown-linux-gnu.tar.gz" | tar -xz -C /usr/local/bin stellar
+          stellar --version
+
+      - name: Compilar el contrato (wasm)
+        run: stellar contract build
+
+      - name: Huella del wasm
+        run: |
+          ls -l target/wasm32v1-none/release/*.wasm
+          sha256sum target/wasm32v1-none/release/bolsa_fondo.wasm
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bolsa_fondo.wasm
+          path: contracts/bolsa-fondo/target/wasm32v1-none/release/bolsa_fondo.wasm

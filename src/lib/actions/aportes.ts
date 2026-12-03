@@ -1,12 +1,13 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { appendRegistro } from "@/lib/registro";
+import { anclarRegistro, appendRegistro } from "@/lib/registro";
 import { generateComprobanteCode } from "@/lib/crypto";
 import { getSession } from "@/lib/session";
 import { getFamiliaConEstudiantes, getNombreResponsable } from "@/lib/queries";
 import { aportarSchema, type AportarInput } from "@/lib/schemas";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 
 export type FormResult = { ok: true } | { ok: false; error: string };
 
@@ -41,7 +42,7 @@ export async function aportarAction(input: AportarInput): Promise<FormResult> {
   }
   const codigoComprobante = await uniqueComprobanteCode();
 
-  await prisma.$transaction(async (tx) => {
+  const registroId = await prisma.$transaction(async (tx) => {
     const registro = await appendRegistro(tx, {
       bolsaId: session.bolsaId,
       tipo: "aporte",
@@ -63,7 +64,10 @@ export async function aportarAction(input: AportarInput): Promise<FormResult> {
         registroId: registro.id,
       },
     });
+    return registro.id;
   });
+
+  after(() => anclarRegistro(registroId));
 
   revalidatePath("/inicio");
   return { ok: true };
@@ -135,7 +139,7 @@ export async function confirmarEfectivoAction(aporteId: string): Promise<FormRes
     return { ok: false, error: "Otro responsable debe confirmar este efectivo, no quien lo registró" };
   }
 
-  await prisma.$transaction(async (tx) => {
+  const registroId = await prisma.$transaction(async (tx) => {
     const registro = await appendRegistro(tx, {
       bolsaId: session.bolsaId,
       tipo: "aporte",
@@ -146,7 +150,10 @@ export async function confirmarEfectivoAction(aporteId: string): Promise<FormRes
       where: { id: aporte.id },
       data: { estado: "confirmado", confirmadoPorId: session.responsableId, registroId: registro.id },
     });
+    return registro.id;
   });
+
+  after(() => anclarRegistro(registroId));
 
   revalidatePath("/comite/efectivo");
   revalidatePath("/comite/crm");

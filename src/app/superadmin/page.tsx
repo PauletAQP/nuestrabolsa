@@ -1,4 +1,4 @@
-import { TopNav } from "@/components/nb/top-nav";
+import { PanelShell } from "@/components/nb/panel-shell";
 import { CrearAdminForm } from "@/components/nb/crear-admin-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
@@ -11,8 +11,13 @@ export default async function SuperadminPage() {
   const admins = await prisma.usuario.findMany({ where: { rol: "admin" }, orderBy: { createdDate: "desc" } });
 
   return (
-    <div className="flex min-h-full flex-1 flex-col">
-      <TopNav titulo="Nuestra Bolsa · Superadmin" links={[]} />
+    <PanelShell
+      rol="Superadmin"
+      links={[
+        { href: "/superadmin", label: "Administradores", icono: "admins" },
+        { href: "/elegir", label: "Cambiar de panel", icono: "bolsas" },
+      ]}
+    >
       <main className="mx-auto w-full max-w-3xl space-y-6 px-4 py-8">
         <Card>
           <CardHeader>
@@ -52,6 +57,6 @@ export default async function SuperadminPage() {
           </CardContent>
         </Card>
       </main>
-    </div>
+    </PanelShell>
   );
 }
