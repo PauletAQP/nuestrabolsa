@@ -1,15 +1,23 @@
 "use server";
 
 import { prisma } from "@/lib/prisma";
-import { appendRegistro } from "@/lib/registro";
+import { anclarRegistro, appendRegistro } from "@/lib/registro";
 import { getSession } from "@/lib/session";
-import { getNombreResponsable } from "@/lib/queries";
+import { getNombreResponsable, getSaldoBolsa } from "@/lib/queries";
 import { proponerPagoSchema, decidirPagoSchema, type ProponerPagoInput } from "@/lib/schemas";
+import { formatSoles } from "@/lib/format";
 import { revalidatePath } from "next/cache";
+import { after } from "next/server";
 
 export type FormResult = { ok: true } | { ok: false; error: string };
 
 const DIAS_VENCIMIENTO = 7;
+
+class SaldoInsuficienteError extends Error {
+  constructor(public saldo: number) {
+    super("Saldo insuficiente");
+  }
+}
 
 export async function proponerPagoAction(input: ProponerPagoInput): Promise<FormResult> {
   const session = await getSession();
@@ -22,10 +30,19 @@ export async function proponerPagoAction(input: ProponerPagoInput): Promise<Form
   }
   const data = parsed.data;
 
+  const saldo = await getSaldoBolsa(session.bolsaId);
+  if (data.monto > saldo.disponible) {
+    const reservado = saldo.reservado > 0 ? ` (${formatSoles(saldo.reservado)} ya están reservados en pagos pendientes)` : "";
+    return {
+      ok: false,
+      error: `El monto supera el saldo disponible de ${formatSoles(saldo.disponible)}${reservado}`,
+    };
+  }
+
   const proponente = { id: session.responsableId, nombre: await getNombreResponsable(session.responsableId) };
   const venceEn = new Date(Date.now() + DIAS_VENCIMIENTO * 24 * 60 * 60 * 1000);
 
-  await prisma.$transaction(async (tx) => {
+  const registroId = await prisma.$transaction(async (tx) => {
     const registro = await appendRegistro(tx, {
       bolsaId: session.bolsaId,
       tipo: "pago_propuesto",
@@ -57,7 +74,10 @@ export async function proponerPagoAction(input: ProponerPagoInput): Promise<Form
         decision: "aprobo",
       },
     });
+    return registro.id;
   });
+
+  after(() => anclarRegistro(registroId));
 
   revalidatePath("/comite");
   return { ok: true };
@@ -91,7 +111,7 @@ export async function decidirPagoAction(input: {
   const responsable = { id: session.responsableId, nombre: await getNombreResponsable(session.responsableId) };
 
   if (data.decision === "rechazo") {
-    await prisma.$transaction(async (tx) => {
+    const registroRechazoId = await prisma.$transaction(async (tx) => {
       await tx.aprobacion.create({
         data: {
           bolsaId: session.bolsaId,
@@ -112,7 +132,10 @@ export async function decidirPagoAction(input: {
         where: { id: pago.id },
         data: { estado: "rechazado", motivoRechazo: data.motivoRechazo, registroId: registro.id },
       });
+      return registro.id;
     });
+
+    after(() => anclarRegistro(registroRechazoId));
 
     revalidatePath("/comite");
     return { ok: true };
@@ -120,36 +143,56 @@ export async function decidirPagoAction(input: {
 
   const totalAprobaciones = pago.aprobaciones.length + 1;
 
-  await prisma.$transaction(async (tx) => {
-    await tx.aprobacion.create({
-      data: {
-        bolsaId: session.bolsaId,
-        pagoId: pago.id,
-        responsableId: responsable.id,
-        responsableNombre: responsable.nombre,
-        decision: "aprobo",
-      },
-    });
+  let registroDecisionId: string;
+  try {
+    registroDecisionId = await prisma.$transaction(async (tx) => {
+      if (totalAprobaciones >= 3) {
+        // Con la tercera aprobación se paga: el saldo real debe alcanzar, para que nunca quede negativo.
+        const { saldo } = await getSaldoBolsa(session.bolsaId, tx);
+        if (Number(pago.monto) > saldo) throw new SaldoInsuficienteError(saldo);
+      }
+      await tx.aprobacion.create({
+        data: {
+          bolsaId: session.bolsaId,
+          pagoId: pago.id,
+          responsableId: responsable.id,
+          responsableNombre: responsable.nombre,
+          decision: "aprobo",
+        },
+      });
 
-    if (totalAprobaciones >= 3) {
-      const registro = await appendRegistro(tx, {
-        bolsaId: session.bolsaId,
-        tipo: "pago_pagado",
-        detalle: `Pago de S/ ${Number(pago.monto).toFixed(2)} a ${pago.proveedor} completó 3 de 3 aprobaciones y fue pagado`,
-      });
-      await tx.pago.update({
-        where: { id: pago.id },
-        data: { estado: "pagado", pagadoEn: new Date(), registroId: registro.id },
-      });
-    } else {
-      const registro = await appendRegistro(tx, {
-        bolsaId: session.bolsaId,
-        tipo: "pago_aprobado",
-        detalle: `${responsable.nombre} aprobó el pago a ${pago.proveedor} (${totalAprobaciones} de 3)`,
-      });
-      await tx.pago.update({ where: { id: pago.id }, data: { registroId: registro.id } });
+      if (totalAprobaciones >= 3) {
+        const registro = await appendRegistro(tx, {
+          bolsaId: session.bolsaId,
+          tipo: "pago_pagado",
+          detalle: `Pago de S/ ${Number(pago.monto).toFixed(2)} a ${pago.proveedor} completó 3 de 3 aprobaciones y fue pagado`,
+        });
+        await tx.pago.update({
+          where: { id: pago.id },
+          data: { estado: "pagado", pagadoEn: new Date(), registroId: registro.id },
+        });
+        return registro.id;
+      } else {
+        const registro = await appendRegistro(tx, {
+          bolsaId: session.bolsaId,
+          tipo: "pago_aprobado",
+          detalle: `${responsable.nombre} aprobó el pago a ${pago.proveedor} (${totalAprobaciones} de 3)`,
+        });
+        await tx.pago.update({ where: { id: pago.id }, data: { registroId: registro.id } });
+        return registro.id;
+      }
+    });
+  } catch (error) {
+    if (error instanceof SaldoInsuficienteError) {
+      return {
+        ok: false,
+        error: `El saldo actual es ${formatSoles(error.saldo)} y no alcanza para pagar ${formatSoles(Number(pago.monto))}. No se puede aprobar este pago.`,
+      };
     }
-  });
+    throw error;
+  }
+
+  after(() => anclarRegistro(registroDecisionId));
 
   revalidatePath("/comite");
   return { ok: true };
@@ -162,13 +205,15 @@ export async function marcarVencidos(bolsaId: string) {
   });
 
   for (const pago of vencidos) {
-    await prisma.$transaction(async (tx) => {
+    const registroId = await prisma.$transaction(async (tx) => {
       const registro = await appendRegistro(tx, {
         bolsaId,
         tipo: "pago_vencido",
         detalle: `El pago de S/ ${Number(pago.monto).toFixed(2)} a ${pago.proveedor} venció sin completar las aprobaciones`,
       });
       await tx.pago.update({ where: { id: pago.id }, data: { estado: "vencido", registroId: registro.id } });
+      return registro.id;
     });
+    after(() => anclarRegistro(registroId));
   }
 }

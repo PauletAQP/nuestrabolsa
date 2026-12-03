@@ -26,6 +26,8 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html
       lang="es"
       className={`${atkinson.variable} ${geistMono.variable} h-full antialiased`}
+      // Extensiones del navegador (p. ej. LanguageTool) inyectan atributos en <html>.
+      suppressHydrationWarning
     >
       <body className="min-h-full flex flex-col">
         {children}
