@@ -100,11 +100,13 @@ interface CrmDashboardProps {
   pagos: PagoReporte[];
 }
 
+type Orden = "pendiente_desc" | "avance_asc" | "nombre_asc" | "aportado_desc";
+
 export function CrmDashboard({ bolsa, saldo, familias, pagos }: CrmDashboardProps) {
   const router = useRouter();
   const [searchTerm, setSearchTerm] = useState("");
   const [filtroEstado, setFiltroEstado] = useState<"todos" | "pendientes" | "al_dia">("todos");
-  const [orden, setOrden] = useState<"pendiente_desc" | "avance_asc" | "nombre_asc" | "aportado_desc">("pendiente_desc");
+  const [orden, setOrden] = useState<Orden>("pendiente_desc");
 
   // Modales
   const [dialogEfectivoOpen, setDialogEfectivoOpen] = useState(false);
@@ -521,7 +523,7 @@ export function CrmDashboard({ bolsa, saldo, familias, pagos }: CrmDashboardProp
               <span className="text-xs text-muted-foreground">Ordenar:</span>
               <select
                 value={orden}
-                onChange={(e) => setOrden(e.target.value as any)}
+                onChange={(e) => setOrden(e.target.value as Orden)}
                 className="h-8 rounded-lg border border-input bg-background px-2.5 text-xs font-medium shadow-2xs outline-none focus:ring-1 focus:ring-ring"
               >
                 <option value="pendiente_desc">Mayor saldo pendiente</option>

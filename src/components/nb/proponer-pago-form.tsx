@@ -9,8 +9,9 @@ import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { FileUpload } from "@/components/nb/file-upload";
 import { proponerPagoAction } from "@/lib/actions/pagos";
+import { formatSoles } from "@/lib/format";
 
-export function ProponerPagoForm() {
+export function ProponerPagoForm({ disponible, reservado }: { disponible: number; reservado: number }) {
   const [proveedor, setProveedor] = useState("");
   const [cuentaProveedor, setCuentaProveedor] = useState("");
   const [monto, setMonto] = useState("");
@@ -22,6 +23,7 @@ export function ProponerPagoForm() {
   function enviar() {
     if (!proveedor.trim()) return toast.error("Indica a quién se le paga");
     if (!monto || Number(monto) < 1) return toast.error("El monto mínimo es S/ 1");
+    if (Number(monto) > disponible) return toast.error(`El monto supera el saldo disponible de ${formatSoles(disponible)}`);
     if (!motivo.trim()) return toast.error("Indica el motivo del gasto");
 
     startTransition(async () => {
@@ -53,14 +55,23 @@ export function ProponerPagoForm() {
       </div>
       <div className="space-y-2">
         <Label>Monto (S/)</Label>
-        <Input type="number" min={1} value={monto} onChange={(e) => setMonto(e.target.value)} />
+        <Input type="number" min={1} max={disponible} value={monto} onChange={(e) => setMonto(e.target.value)} />
+        <p className="text-base text-muted-foreground">
+          Saldo disponible: <span className="font-bold text-foreground">{formatSoles(disponible)}</span>
+          {reservado > 0 && ` (${formatSoles(reservado)} reservados en pagos pendientes)`}
+        </p>
+        {Number(monto) > disponible && (
+          <p role="alert" className="text-base font-bold text-destructive">
+            El monto supera el saldo disponible.
+          </p>
+        )}
       </div>
       <div className="space-y-2">
         <Label>Motivo</Label>
         <Textarea value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="¿Para qué es el gasto?" />
       </div>
       <FileUpload id="comprobante" label="Foto de la cotización (privada, opcional)" onUploaded={setComprobanteUri} />
-      <Button className="w-full" onClick={enviar} disabled={pending}>
+      <Button className="w-full" onClick={enviar} disabled={pending || Number(monto) > disponible}>
         {pending ? "Proponiendo..." : "Proponer pago"}
       </Button>
       <p className="text-xs text-muted-foreground">
