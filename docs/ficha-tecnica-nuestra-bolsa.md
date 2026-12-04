@@ -10,10 +10,11 @@ Versión 1.0 · 24 de noviembre de 2026
 
 ## 2. Arquitectura y tecnología
 
-- Interfaz: React 19 con TanStack Start (rutas por archivo, render en servidor), Tailwind CSS y componentes shadcn/ui.
-- Backend: plataforma Base44 (entidades de datos, autenticación, almacenamiento privado de archivos, hosting en Cloudflare Workers) y server functions de TanStack Start para toda la lógica sensible.
+- Interfaz: Next.js 16 (App Router, render en servidor) con React 19, Tailwind CSS 4 y componentes shadcn/ui.
+- Backend: Server Actions de Next.js para toda la lógica sensible, PostgreSQL con Prisma ORM y sesión firmada (JWT) en cookie httpOnly. Despliegue en Vercel.
+- Stellar: cada movimiento se encadena con SHA-256 y su huella se ancla en Stellar testnet (Horizon). El contrato Soroban `bolsa-fondo` (Rust) replica la regla 3 de 3 on-chain.
 - Documentos: jsPDF genera el PDF de gastos de la bolsa y esta ficha técnica.
-- Validación de datos con Zod en cada server function; montos, DNI y códigos se validan en el servidor, no solo en pantalla.
+- Validación de datos con Zod en cada Server Action; montos, DNI y códigos se validan en el servidor, no solo en pantalla.
 
 ## 3. Modelo de datos (8 entidades)
 

@@ -1,10 +1,8 @@
 import "server-only";
 import { randomUUID } from "crypto";
-import { mkdir, writeFile, stat } from "fs/promises";
-import path from "path";
 import { SignJWT, jwtVerify } from "jose";
+import { prisma } from "@/lib/prisma";
 
-const STORAGE_DIR = path.join(process.cwd(), "private-storage");
 const secret = new TextEncoder().encode(
   process.env.SESSION_SECRET ?? "dev-secret-change-in-production-please-use-a-long-random-string-32chars"
 );
@@ -16,29 +14,28 @@ const ALLOWED_TYPES: Record<string, string> = {
   "application/pdf": "pdf",
 };
 
-export async function saveUploadedFile(file: File): Promise<string> {
-  const ext = ALLOWED_TYPES[file.type];
-  if (!ext) throw new Error("Tipo de archivo no permitido");
-  if (file.size > 8 * 1024 * 1024) throw new Error("El archivo supera los 8 MB");
+/** Vercel rechaza cuerpos de más de 4,5 MB; el navegador comprime las fotos antes de subirlas. */
+export const MAX_BYTES = 4 * 1024 * 1024;
 
-  await mkdir(STORAGE_DIR, { recursive: true });
+/**
+ * Guarda el archivo en la tabla `archivos` (el disco de Vercel es de solo lectura).
+ * Devuelve el id con extensión, que es lo que se guarda en actaUri, dniFotoUri o comprobanteUri.
+ */
+export class ArchivoInvalido extends Error {}
+
+export async function saveUploadedFile(file: File, subidoPorId: string | null): Promise<string> {
+  const ext = ALLOWED_TYPES[file.type];
+  if (!ext) throw new ArchivoInvalido("Tipo de archivo no permitido");
+  if (file.size > MAX_BYTES) throw new ArchivoInvalido("El archivo supera los 4 MB");
+
   const fileId = `${randomUUID()}.${ext}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
-  await writeFile(path.join(STORAGE_DIR, fileId), buffer);
+  const datos = new Uint8Array(await file.arrayBuffer());
+  await prisma.archivo.create({ data: { id: fileId, tipo: file.type, datos, subidoPorId } });
   return fileId;
 }
 
-export function filePath(fileId: string): string {
-  return path.join(STORAGE_DIR, fileId);
-}
-
-export async function fileExists(fileId: string): Promise<boolean> {
-  try {
-    await stat(filePath(fileId));
-    return true;
-  } catch {
-    return false;
-  }
+export async function readUploadedFile(fileId: string): Promise<{ tipo: string; datos: Uint8Array } | null> {
+  return prisma.archivo.findUnique({ where: { id: fileId }, select: { tipo: true, datos: true } });
 }
 
 export async function signFileToken(fileId: string, ttlSeconds = 300): Promise<string> {
@@ -62,16 +59,4 @@ export async function signedFileUrl(fileId: string | null | undefined): Promise<
   if (!fileId) return null;
   const token = await signFileToken(fileId);
   return `/api/files/${fileId}?token=${token}`;
-}
-
-const CONTENT_TYPES: Record<string, string> = {
-  png: "image/png",
-  jpg: "image/jpeg",
-  webp: "image/webp",
-  pdf: "application/pdf",
-};
-
-export function contentTypeFor(fileId: string): string {
-  const ext = fileId.split(".").pop() ?? "";
-  return CONTENT_TYPES[ext] ?? "application/octet-stream";
 }
