@@ -1,138 +1,169 @@
 # Nuestra Bolsa
 
-**El fondo de la promoción, a la vista de todos.**
+**Stellar Codember Perú 2026 · Equipo Paulet**
 
-Proyecto del equipo **Paulet** para la buildathon **Stellar Codember Perú 2026**.
+Un fondo común para promociones escolares donde **ningún retiro sale sin la aprobación de 3 responsables** y cada movimiento queda anclado en Stellar testnet — sin depender de la palabra de una sola persona.
 
 | | |
-| --- | --- |
-| App en vivo | https://nuestrabolsa.vercel.app |
-| Video (3 min) | [PEGAR ENLACE] |
-| Repositorio | https://github.com/PauletAQP/nuestrabolsa |
+|---|---|
+| App en vivo | [nuestrabolsa.vercel.app](https://nuestrabolsa.vercel.app) |
+| Video (3 min) | `[PEGAR ENLACE]` |
+| Repositorio | [github.com/PauletAQP/nuestrabolsa](https://github.com/PauletAQP/nuestrabolsa) |
 
----
+## El mecanismo
 
-## Problema
+Tres reglas, cinco niveles de acceso:
 
-Cada año, miles de familias en Perú juntan por Yape o en efectivo el dinero de la fiesta, el viaje o el anuario de la promoción. Casi siempre el fondo vive en la cuenta o el celular de **una sola persona**, y el resto de las familias tiene que confiar sin poder comprobar nada.
+- **Familias** entran con su DNI, pagan su cuota (Yape, Plin, tarjeta o efectivo), revisan el saldo y descargan recibos en PDF. **Nunca tocan Stellar.**
+- **Comité (3 responsables: tesorero, presidente y secretario)** propone retiros con cotización y aprueba o rechaza. El monto no puede superar el saldo disponible (saldo total menos lo reservado en retiros pendientes). Con **3 aprobaciones** el retiro se libera; si alguien rechaza, se anula; a los **7 días** sin completarse, vence.
+- **Cualquier persona** (sin cuenta, mediante `/b/[código]/registro`) verifica que la cadena de movimientos no fue alterada.
 
-- En 2025 se registraron **más de 2.500 denuncias** contra tesoreros de promociones escolares (Infobae, 24/12/2025).
-- Un solo responsable puede mover todo el dinero sin que otro lo apruebe.
-- Las familias no ven cuánto hay ni en qué se gastó; solo reciben mensajes de WhatsApp.
-- Si alguien cuestiona una cuenta, no existe un registro que no pueda modificarse.
+Cada movimiento (aporte, retiro o aprobación) se encadena mediante **SHA-256** al anterior y esa huella se escribe en el `memo` de una transacción en Stellar testnet. Los datos personales nunca salen de PostgreSQL; a la red pública solo viajan hashes y saldos de prueba.
 
-Son denuncias registradas, no condenas, y no existe una cifra oficial del total de promociones afectadas.
+En paralelo, el contrato Soroban `bolsa-fondo` replica esta misma regla 3 de 3 on-chain utilizando un token de prueba (`SOLES`): reserva el monto al proponer, libera al proveedor con la tercera firma y devuelve la reserva si el retiro se rechaza o expira.
 
-## Solución
+Este mecanismo no depende del tipo de evento escolar. Lo que está calibrado para el piloto es el flujo de cuotas y pagos a proveedores de promociones.
 
-Nuestra Bolsa es el fondo común de un salón donde **ningún retiro sale sin la aprobación de 3 responsables** (tesorero, presidente y secretario) y donde cada familia puede verificar, por sí misma, que el historial no fue alterado.
+## Caso real: el fondo del salón
 
-- **Familias:** entran con su DNI, pagan su cuota (Yape, Plin, tarjeta o efectivo), ven el saldo y en qué se gastó, y descargan un recibo en PDF. **Nunca tocan Stellar.**
-- **Comité:** propone retiros para pagar a un proveedor, con su cotización. El monto no puede superar el saldo disponible (el saldo menos lo reservado en retiros pendientes). Los otros dos responsables aprueban o rechazan: con 3 aprobaciones el retiro se libera, si alguien rechaza se anula y a los 7 días sin completarse vence.
-- **Registro verificable:** cada movimiento (aporte, retiro, aprobación) se encadena con SHA-256 al anterior, y esa huella se ancla en **Stellar testnet**. Cualquier persona, sin iniciar sesión, puede comprobar el historial en `/b/[código]/registro`.
-- **Contrato Soroban `bolsa-fondo`:** lleva la misma regla 3 de 3 a la cadena con un token de prueba (SOLES): reserva el monto al proponer, paga al proveedor con la tercera aprobación y libera la reserva si se rechaza o vence.
+Cada año, miles de familias en Perú juntan por Yape o en efectivo el dinero de la fiesta, el viaje o el anuario de la promoción. En casi todos los casos, el fondo vive en la cuenta o el celular de **una sola persona**, y el resto tiene que confiar sin poder auditar nada.
 
-**Por qué Stellar:** el registro lo escribe el mismo sistema que lo muestra. Anclar su huella en una red que no controlamos permite que nadie, ni nosotros, altere el historial sin que se note. En Stellar solo viajan huellas y saldos de prueba; los datos personales nunca salen de nuestra base de datos.
+Solo en 2025 se registraron **más de 2.500 denuncias** contra tesoreros de promociones escolares (Infobae, 24/12/2025). Aunque son denuncias y no condenas, el patrón se repite: un responsable mueve el dinero sin contrapeso, las familias solo ven capturas de WhatsApp y, ante un reclamo, no existe un historial inmutable.
 
-**Alcance:** los SOLES son un token de prueba y no representan dinero real, y los pagos con Yape, Plin o tarjeta son de demostración. En un piloto, el dinero estaría en la cuenta de un tesorero designado y la plataforma lo haría auditable; la entrada y salida de soles en mainnet queda como siguiente etapa.
+El sistema debía hacer innecesaria esa confianza ciega: **el dinero de un grupo no puede depender de la honestidad unilateral de quien custodia la cuenta.**
 
-## Roles
+## Cómo funciona
 
-| Rol | Qué puede hacer |
-| --- | --- |
-| Superadmin | Crear usuarios administradores (`/superadmin`) |
-| Administrador | Crear bolsas y asignar sus 3 responsables (`/admin`, `/crear`) |
-| Comité (3 responsables) | Proponer, aprobar y rechazar retiros; registrar efectivo; ver los pagos de las familias y el CRM (`/comite`) |
-| Familia | Pagar sus cuotas, ver el saldo y los movimientos, descargar recibos (`/inicio`) |
-| Cualquier persona | Ver el registro encadenado de una bolsa (`/b/[código]/registro`) |
-
-## Arquitectura
-
-```
-Familia / Comité (navegador, DNI + contraseña)
-        │
-        ▼
-Next.js 16 (acciones del servidor, Zod)
-        │
-        ├──► PostgreSQL (Prisma): familias, aportes, retiros, aprobaciones
-        │
-        └──► Registro encadenado (SHA-256)
-                  └──► Stellar testnet (Horizon): la huella va en el memo de una transacción
-
-Contrato Soroban «bolsa-fondo» (Rust) en Stellar testnet:
-saldo en SOLES, reserva, 3 aprobaciones
+```mermaid
+flowchart LR
+    A["Familia paga cuota<br/>en /inicio"] --> B[("(PostgreSQL<br/>Prisma ORM)")]
+    C["Comité propone retiro<br/>en /comite"] --> B
+    B --> D{"¿3 de 3<br/>aprobaciones?"}
+    D -- Sí --> E["Retiro liberado<br/>al proveedor"]
+    D -- Rechazo o 7 días --> F["Retiro anulado /<br/>reserva liberada"]
+    B --> G["Encadenamiento SHA-256<br/>(hash_anterior + movimiento)"]
+    G --> H["Horizon Testnet Stellar<br/>(hash en memo TX)"]
+    H --> I["Verificación pública<br/>en /b/[código]/registro"]
+    J["Contrato Soroban<br/>bolsa-fondo (SOLES)"] -.->|Regla 3 de 3 on-chain| E
 ```
 
-| En la base de datos | En Stellar testnet |
-| --- | --- |
-| Nombres, DNI, contraseñas, cotizaciones, comprobantes | La huella (hash) de cada movimiento |
-| El detalle de cada movimiento | Saldo en SOLES y aprobaciones del contrato (de prueba) |
+1. En `/superadmin` se crean los usuarios administradores.
+2. El **Administrador** entra a `/admin` o `/crear`, abre una bolsa y asigna a los **3 responsables** del comité (tesorero, presidente y secretario).
+3. Las **Familias** ingresan en `/inicio` con su DNI y contraseña, abonan cuotas y descargan sus comprobantes en PDF.
+4. En `/comite`, cualquiera de los 3 responsables registra pagos en efectivo o propone un retiro adjuntando la cotización del proveedor. El sistema bloquea propuestas que excedan el saldo libre.
+5. Los otros dos miembros del comité revisan la propuesta y votan. Al alcanzarse las 3 aprobaciones, el retiro queda aprobado; un solo rechazo lo cancela inmediatamente.
+6. Tras cada escritura en PostgreSQL, el servidor calcula el hash SHA-256 encadenado y lo envía a Horizon Testnet. Cualquier padre de familia entra a `/b/[código]/registro` y comprueba la insignia de integridad sin iniciar sesión.
 
-El anclaje se hace después de guardar el movimiento en la base de datos. Si Stellar falla, el movimiento queda guardado igual y se reintenta con `pnpm stellar:anclar-pendientes`.
+| Rol | Ruta | Permisos |
+|---|---|---|
+| Superadmin | `/superadmin` | Crear usuarios administradores |
+| Administrador | `/admin`, `/crear` | Crear bolsas y asignar los 3 responsables |
+| Comité (3 responsables) | `/comite` | Proponer/aprobar/rechazar retiros, registrar efectivo, ver CRM |
+| Familia | `/inicio` | Pagar cuotas, consultar saldo/movimientos, descargar recibos |
+| Público general | `/b/[código]/registro` | Auditar la cadena de hashes verificada en Stellar |
 
-**Estado del contrato:** `bolsa-fondo` está desplegado, inicializado y probado (14 pruebas con `cargo test`, que también corren en GitHub Actions). La app todavía no lo invoca: hoy la regla 3 de 3 la aplica el servidor, y la página del registro y el PDF del contrato de retiro enlazan al contrato en el explorador. Conectar cada aprobación de la app con una llamada al contrato es el siguiente paso.
+## Por qué esto no es "otra app de colectas"
 
-**Stack:** Next.js 16, React 19, TypeScript, Tailwind CSS 4, PostgreSQL con Prisma, `@stellar/stellar-sdk` (Horizon), contrato en Rust con `soroban-sdk` 30, Vitest, despliegue en Vercel.
+Un Excel compartido o una app tradicional de gastos dependen de la buena fe del administrador de la base de datos: si alguien edita un monto o borra un registro en el servidor, nadie tiene forma de probarlo.
 
-### Direcciones en testnet
+Anclar hashes encadenados en Stellar mueve la prueba de integridad fuera de nuestro propio servidor. Incluso si alguien alterara la base de datos de Nuestra Bolsa, la huella dejaría de coincidir con el memo registrado en `stellar.expert`.
 
-| Elemento | Dirección | Explorador |
-| --- | --- | --- |
+Además, la arquitectura separa la usabilidad de la verificabilidad: las familias operan en soles y medios locales sin lidiar con wallets, llaves privadas ni gas, mientras la auditoría criptográfica corre por debajo.
+
+## Límites conocidos
+
+- **El contrato Soroban aún no se invoca desde el flujo web.** `bolsa-fondo` está desplegado, inicializado y cubierto por 14 tests en Rust, pero hoy la regla 3 de 3 la ejecuta el backend y la web enlaza al contrato en el explorador. Conectar cada aprobación de Next.js con una llamada directa al contrato es el siguiente paso.
+- **Dinero y pagos simulados.** Los `SOLES` en Soroban son un token de prueba y las pasarelas (Yape, Plin, tarjeta) operan en modo demostración. En un piloto real, el dinero fiduciario viviría en una cuenta bancaria mancomunada o de un tesorero auditado por la plataforma; la rampa fiat en mainnet queda fuera de esta etapa.
+- **Anclaje asíncrono con fallback.** Si Horizon falla o hay demoras de red, el movimiento se guarda primero en PostgreSQL para no frenar la operación y queda pendiente de anclaje hasta ejecutar `pnpm stellar:anclar-pendientes`.
+- **Reinicios de testnet.** Stellar testnet se resetea periódicamente; tras cada reinicio es necesario volver a correr los scripts de despliegue y actualizar las direcciones.
+
+## Stack
+
+| Pieza | Elección |
+|---|---|
+| Frontend & Backend | Next.js 16 (Server Actions, Zod), React 19, TypeScript, Tailwind CSS 4 |
+| Base de datos | PostgreSQL + Prisma ORM |
+| Stellar & Contratos | `@stellar/stellar-sdk` (Horizon Testnet), Rust + `soroban-sdk` 30 |
+| Testing & Deploy | Vitest, `cargo test`, GitHub Actions, Vercel |
+
+Fuera de alcance en esta versión: rampa fiat en mainnet, custodia bancaria automatizada, notificaciones push/WhatsApp automatizadas.
+
+### Evidencia en Stellar Testnet
+
+| Elemento | Dirección / Hash | Explorador |
+|---|---|---|
 | Cuenta de anclaje | `GCAY3OH7XGNKUCEQBJTG4ETLO4LRB62BGEIIXDK5GV7S7HARKX7BZHF2` | [stellar.expert](https://stellar.expert/explorer/testnet/account/GCAY3OH7XGNKUCEQBJTG4ETLO4LRB62BGEIIXDK5GV7S7HARKX7BZHF2) |
 | Admin del contrato | `GBKAZFODCOL2GTXIIS36EHD5RFTDBEX7IYNFDO7EG2EJFMO554OQMPUT` | [stellar.expert](https://stellar.expert/explorer/testnet/account/GBKAZFODCOL2GTXIIS36EHD5RFTDBEX7IYNFDO7EG2EJFMO554OQMPUT) |
 | Contrato `bolsa-fondo` | `CDUNBRROSVYM2OYBO2J7A7Y3Y3VSDGV4G74XLP54E7HTNJV5I5VOCEO7` | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CDUNBRROSVYM2OYBO2J7A7Y3Y3VSDGV4G74XLP54E7HTNJV5I5VOCEO7) |
-| Contrato del token SOLES | `CBZZ5MCF5UCZVWYVRVWAGPVUBTC6H4PQ7SN6CY4NXTLYJ5VIISZIHZ7S` | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CBZZ5MCF5UCZVWYVRVWAGPVUBTC6H4PQ7SN6CY4NXTLYJ5VIISZIHZ7S) |
+| Token de prueba `SOLES` | `CBZZ5MCF5UCZVWYVRVWAGPVUBTC6H4PQ7SN6CY4NXTLYJ5VIISZIHZ7S` | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CBZZ5MCF5UCZVWYVRVWAGPVUBTC6H4PQ7SN6CY4NXTLYJ5VIISZIHZ7S) |
 | Ejemplo de huella anclada | `9c84cf69…6606f1d5` | [stellar.expert](https://stellar.expert/explorer/testnet/tx/9c84cf69fd1983b7e720d19f0bec299a9cbf9babfec2b1df45860a976606f1d5) |
 
-Stellar testnet se reinicia de forma periódica. Si eso pasa, se vuelve a ejecutar `pnpm stellar:setup` y `pnpm contrato:deploy` y se actualiza esta tabla.
+## Cómo ejecutarlo
 
-## Instrucciones
+### Opción 1: Probar en vivo (sin instalar)
 
-**Probar sin instalar nada:** entra a https://nuestrabolsa.vercel.app con una cuenta de demostración.
+Entra a [nuestrabolsa.vercel.app](https://nuestrabolsa.vercel.app) con los usuarios de demostración:
 
 | Rol | DNI | Contraseña |
-| --- | --- | --- |
-| Administrador | 10000002 | admin2026 |
-| Comité: tesorera | 50111222 | comite2026 |
-| Comité: presidente | 50222333 | comite2026 |
-| Comité: secretaria | 50333444 | comite2026 |
-| Familia | 40123456 | demo2026 |
+|---|---|---|
+| Administrador | `10000002` | `admin2026` |
+| Comité: tesorera | `50111222` | `comite2026` |
+| Comité: presidente | `50222333` | `comite2026` |
+| Comité: secretaria | `50333444` | `comite2026` |
+| Familia | `40123456` | `demo2026` |
 
-Recorrido sugerido:
+Flujo recomendado:
+1. Inicia sesión como **Familia**, revisa el saldo y descarga un recibo en PDF.
+2. Entra como **Tesorera** y propone un retiro.
+3. Aprueba el retiro iniciando sesión con **Presidente** y **Secretaria**.
+4. Abre `/b/[código]/registro` y verifica la insignia «verificado en Stellar».
 
-1. Entra como familia, revisa el saldo y descarga un recibo.
-2. Entra como tesorera y propone un retiro.
-3. Apruébalo con el presidente y la secretaria.
-4. Abre `/b/[código]/registro` y comprueba la insignia «verificado en Stellar».
+### Opción 2: Ejecutar en local
 
-**Ejecutarlo en local.** Requisitos: Node.js 20.9 o superior, `pnpm` y PostgreSQL. Para el contrato, además, Rust (con el target `wasm32v1-none`) y Stellar CLI.
+Requisitos: Node.js 20.9+, `pnpm` y PostgreSQL. Para compilar y desplegar el contrato: Rust (target `wasm32v1-none`) y Stellar CLI.
 
 ```bash
 pnpm install
-cp .env.example .env          # completa DATABASE_URL y SESSION_SECRET
+cp .env.example .env
+```
+
+Completa `.env` (nunca subas el archivo real al repositorio):
+
+```env
+DATABASE_URL=
+SESSION_SECRET=
+STELLAR_SECRET=               # opcional; clave secreta de la cuenta que ancla en testnet
+BOLSA_FONDO_CONTRACT_ID=      # opcional; ID del contrato Soroban desplegado
+```
+
+Prepara la base de datos y levanta la aplicación:
+
+```bash
 pnpm prisma migrate deploy
-pnpm db:seed                  # superadmin, admin, comité y familias de demostración
+pnpm db:seed                  # carga superadmin, admin, comité y familias demo
 pnpm dev                      # http://localhost:3000
 ```
 
-**Activar Stellar testnet** (opcional; sin esto la app usa solo el registro propio):
+Para habilitar el anclaje y desplegar el contrato en Stellar testnet:
 
 ```bash
-pnpm stellar:setup            # crea y fondea la cuenta de anclaje; copia la clave a STELLAR_SECRET
-pnpm contrato:deploy          # emite SOLES de prueba, despliega e inicializa bolsa-fondo; copia el ID a BOLSA_FONDO_CONTRACT_ID
-pnpm stellar:anclar-pendientes  # ancla los movimientos que quedaron sin anclar
+pnpm stellar:setup              # crea y fondea cuenta de anclaje; copiar clave a STELLAR_SECRET
+pnpm contrato:deploy            # emite SOLES, despliega e inicializa bolsa-fondo; copiar ID a BOLSA_FONDO_CONTRACT_ID
+pnpm stellar:anclar-pendientes  # reintenta el anclaje de movimientos pendientes
 ```
 
-`STELLAR_SECRET` y `BOLSA_FONDO_CONTRACT_ID` van en `.env` y en las variables de entorno de Vercel, nunca en el repositorio.
+Pruebas y validación:
 
-Otros comandos: `pnpm test` (Vitest), `pnpm lint`, `pnpm build` y, dentro de `contracts/bolsa-fondo`, `cargo test`.
-
-
+```bash
+pnpm test                       # pruebas unitarias (Vitest)
+pnpm lint && pnpm build         # linting y build de producción
+cd contracts/bolsa-fondo && cargo test   # 14 pruebas del contrato Soroban
+```
 
 ## Equipo
 
 | Integrante | GitHub |
-| --- | --- |
+|---|---|
 | Diego Armando Bejarano Trujillano | [@diegodolu](https://github.com/diegodolu) |
 | Erika Arias Bustos | [@Ariaserika](https://github.com/Ariaserika) |
 | Jairo Sebastian Ramses Lajo Huanaco | [@jairoxzn](https://github.com/jairoxzn) |
