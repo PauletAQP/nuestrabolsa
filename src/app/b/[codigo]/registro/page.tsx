@@ -11,7 +11,10 @@ import { Badge } from "@/components/ui/badge";
 import { RegistroList, type EstadoStellar } from "@/components/nb/registro-list";
 import type { ContratoPago } from "@/components/nb/descargar-contrato-pago";
 import { direccionTestnet, verificarEnStellar } from "@/lib/stellar";
-import { ShieldCheck, ShieldAlert, ExternalLink } from "lucide-react";
+import { ShieldCheck, ShieldAlert, ExternalLink, Landmark } from "lucide-react";
+import { configContrato, enlaceContrato, leerFondo } from "@/lib/contrato";
+import { getSaldoBolsa } from "@/lib/saldo";
+import { formatSoles } from "@/lib/format";
 
 const MAX_VERIFICACIONES_STELLAR = 20;
 
@@ -39,6 +42,14 @@ export default async function RegistroEncadenadoPage({ params }: { params: Promi
     })
   );
   const cuentaApp = direccionTestnet();
+
+  // Fondo según el contrato Soroban: se compara con el saldo que calcula la app.
+  const contrato = configContrato();
+  const [fondo, saldoApp] = await Promise.all([
+    contrato ? leerFondo(bolsa.id).catch(() => undefined) : Promise.resolve(null),
+    getSaldoBolsa(bolsa.id),
+  ]);
+  const fondoCoincide = fondo ? Math.abs(fondo.saldo - saldoApp.saldo) < 0.005 : false;
 
   // El menú lateral depende de quién mira: comité o familia de esta bolsa, o visitante.
   const session = await getSession();
@@ -95,6 +106,60 @@ export default async function RegistroEncadenadoPage({ params }: { params: Promi
             </CardHeader>
           </Card>
 
+          {contrato && (
+            <Card>
+              <CardHeader className="flex-row items-center gap-3">
+                <Landmark className="size-8 shrink-0 text-muted-foreground" aria-hidden />
+                <div>
+                  <CardTitle>Fondo en el contrato Soroban</CardTitle>
+                  <CardDescription>
+                    El dinero de la bolsa está reflejado en un contrato de Stellar testnet que solo lo libera con la
+                    firma de los 3 responsables.
+                  </CardDescription>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-2 text-base">
+                {fondo === undefined ? (
+                  <p className="text-muted-foreground">No se pudo consultar el contrato en este momento.</p>
+                ) : fondo === null ? (
+                  <p className="text-muted-foreground">Esta bolsa se está registrando en el contrato.</p>
+                ) : (
+                  <>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Saldo en el contrato</span>
+                      <span className="font-medium">{formatSoles(fondo.saldo)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Reservado para pagos pendientes</span>
+                      <span>{formatSoles(fondo.reservado)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-muted-foreground">Saldo según la app</span>
+                      <span>{formatSoles(saldoApp.saldo)}</span>
+                    </div>
+                    {fondoCoincide ? (
+                      <p className="flex items-center gap-1 text-emerald-700">
+                        <ShieldCheck className="size-4" aria-hidden /> El contrato y la app coinciden
+                      </p>
+                    ) : (
+                      <p className="text-muted-foreground">
+                        Hay movimientos recientes que aún se están registrando en el contrato.
+                      </p>
+                    )}
+                  </>
+                )}
+                <a
+                  href={enlaceContrato(contrato.contratoId)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 underline underline-offset-4"
+                >
+                  Ver el contrato en el explorador <ExternalLink className="size-4" aria-hidden />
+                </a>
+              </CardContent>
+            </Card>
+          )}
+
           <Card>
             <CardHeader>
               <CardTitle>Movimientos</CardTitle>
@@ -116,8 +181,8 @@ export default async function RegistroEncadenadoPage({ params }: { params: Promi
 
           <div className="space-y-2 text-base text-muted-foreground">
             <p>
-              Esto prueba que el código del movimiento existía en la fecha de la transacción. Los pagos y aportes no se
-              hacen en Stellar.
+              Cada código anclado prueba que el movimiento existía en la fecha de la transacción. Los aportes y pagos
+              en soles ocurren fuera de Stellar; el contrato refleja el fondo con un token de prueba (SOLES).
             </p>
             {cuentaApp && (
               <p className="break-all">

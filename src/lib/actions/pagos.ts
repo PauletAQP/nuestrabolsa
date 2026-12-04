@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { anclarRegistro, appendRegistro } from "@/lib/registro";
+import { sincronizarBolsa } from "@/lib/contrato";
 import { getSession } from "@/lib/session";
 import { getNombreResponsable, getSaldoBolsa } from "@/lib/queries";
 import { proponerPagoSchema, decidirPagoSchema, type ProponerPagoInput } from "@/lib/schemas";
@@ -78,6 +79,7 @@ export async function proponerPagoAction(input: ProponerPagoInput): Promise<Form
   });
 
   after(() => anclarRegistro(registroId));
+  after(() => sincronizarBolsa(session.bolsaId));
 
   revalidatePath("/comite");
   return { ok: true };
@@ -136,6 +138,7 @@ export async function decidirPagoAction(input: {
     });
 
     after(() => anclarRegistro(registroRechazoId));
+    after(() => sincronizarBolsa(session.bolsaId));
 
     revalidatePath("/comite");
     return { ok: true };
@@ -193,6 +196,7 @@ export async function decidirPagoAction(input: {
   }
 
   after(() => anclarRegistro(registroDecisionId));
+  after(() => sincronizarBolsa(session.bolsaId));
 
   revalidatePath("/comite");
   return { ok: true };
@@ -216,4 +220,5 @@ export async function marcarVencidos(bolsaId: string) {
     });
     after(() => anclarRegistro(registroId));
   }
+  if (vencidos.length > 0) after(() => sincronizarBolsa(bolsaId));
 }

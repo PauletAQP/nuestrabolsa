@@ -4,7 +4,8 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge";
 import { formatSoles, formatFechaLima, ESTADO_PAGO_LABEL } from "@/lib/format";
 import { DecidirPago } from "@/components/nb/decidir-pago";
-import { CheckCircle2, XCircle, Clock } from "lucide-react";
+import { CheckCircle2, XCircle, Clock, ExternalLink } from "lucide-react";
+import { configContrato, enlaceTxContrato } from "@/lib/contrato";
 
 export default async function PagoDetallePage({ params }: { params: Promise<{ id: string }> }) {
   const session = await requireResponsable();
@@ -16,6 +17,7 @@ export default async function PagoDetallePage({ params }: { params: Promise<{ id
   if (!pago) notFound();
 
   const yaDecidio = pago.aprobaciones.some((a) => a.responsableId === session.responsableId);
+  const conContrato = configContrato() !== null;
 
   return (
     <main className="mx-auto max-w-2xl space-y-6 px-4 py-8">
@@ -71,15 +73,42 @@ export default async function PagoDetallePage({ params }: { params: Promise<{ id
       <Card>
         <CardHeader>
           <CardTitle>Aprobaciones (3 de 3 requeridas)</CardTitle>
+          {conContrato && (
+            <CardDescription>
+              Cada decisión se firma también en el contrato Soroban de la bolsa: con la tercera aprobación es el
+              contrato el que libera el dinero.
+            </CardDescription>
+          )}
         </CardHeader>
         <CardContent>
           <ul className="space-y-2">
             {responsables.map((r) => {
               const aprobacion = pago.aprobaciones.find((a) => a.responsableId === r.id);
+              const enlace = enlaceTxContrato(aprobacion?.contratoTx);
               return (
-                <li key={r.id} className="flex items-center justify-between rounded-lg border p-3 text-sm">
-                  <span>
-                    {r.nombre} {r.apellidos} · <span className="text-muted-foreground">{r.cargo}</span>
+                <li key={r.id} className="flex items-center justify-between gap-2 rounded-lg border p-3 text-sm">
+                  <span className="space-y-0.5">
+                    <span className="block">
+                      {r.nombre} {r.apellidos} · <span className="text-muted-foreground">{r.cargo}</span>
+                    </span>
+                    {conContrato && aprobacion && (
+                      enlace ? (
+                        <a
+                          href={enlace}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 text-xs underline underline-offset-4"
+                        >
+                          Firmado en el contrato <ExternalLink className="size-3" aria-hidden />
+                        </a>
+                      ) : (
+                        <span className="block text-xs text-muted-foreground">
+                          {aprobacion.contratoTx && !aprobacion.contratoTx.startsWith("enviando")
+                            ? "Registrado en el contrato"
+                            : "Registrando en el contrato…"}
+                        </span>
+                      )
+                    )}
                   </span>
                   {!aprobacion ? (
                     <span className="flex items-center gap-1 text-muted-foreground">

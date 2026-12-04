@@ -119,6 +119,8 @@ model Bolsa {
   estado               EstadoBolsa @default(activa)
   adminId              String      @map("admin_id")
   admin                Usuario     @relation(fields: [adminId], references: [id], onDelete: NoAction)
+  /// Transacción que lo replicó en el contrato bolsa-fondo (hash), "enviando:<ms>[:hash]" mientras se envía, "registrado" u "omitido".
+  contratoTx           String?     @map("contrato_tx")
 
   createdById String?  @map("created_by_id")
   createdDate DateTime @default(now()) @map("created_date")
@@ -241,6 +243,8 @@ model Aporte {
   codigoComprobante   String       @unique @map("codigo_comprobante")
   registroId          String?      @unique @map("registro_id")
   registro            Registro?    @relation(fields: [registroId], references: [id])
+  /// Transacción que lo replicó en el contrato bolsa-fondo (hash), "enviando:<ms>[:hash]" mientras se envía, "registrado" u "omitido".
+  contratoTx          String?      @map("contrato_tx")
 
   createdById String?  @map("created_by_id")
   createdDate DateTime @default(now()) @map("created_date")
@@ -271,6 +275,8 @@ model Pago {
   /// Familia que recibe la devolución (solo cuando tipo = devolucion).
   familiaId        String?     @map("familia_id")
   familia          Familia?    @relation(fields: [familiaId], references: [id], onDelete: NoAction)
+  /// Transacción que lo replicó en el contrato bolsa-fondo (hash), "enviando:<ms>[:hash]" mientras se envía, "registrado" u "omitido".
+  contratoTx       String?     @map("contrato_tx")
 
   createdById String?  @map("created_by_id")
   createdDate DateTime @default(now()) @map("created_date")
@@ -291,6 +297,8 @@ model Aprobacion {
   responsableNombre String?            @map("responsable_nombre")
   decision          DecisionAprobacion
   fecha             DateTime           @default(now())
+  /// Transacción que lo replicó en el contrato bolsa-fondo (hash), "enviando:<ms>[:hash]" mientras se envía, "registrado" u "omitido".
+  contratoTx        String?            @map("contrato_tx")
 
   createdById String?  @map("created_by_id")
   createdDate DateTime @default(now()) @map("created_date")

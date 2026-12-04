@@ -6,6 +6,8 @@ import { createSession, getSession } from "@/lib/session";
 import { crearBolsaSchema, unirseSchema, type CrearBolsaInput, type UnirseInput } from "@/lib/schemas";
 import { inscribirEstudiantes } from "@/lib/inscripciones";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
+import { sincronizarBolsa } from "@/lib/contrato";
 
 export type FormResult =
   | { ok: true }
@@ -37,7 +39,7 @@ export async function crearBolsaAction(input: CrearBolsaInput): Promise<FormResu
     return { ok: false, error: "Cada responsable debe tener un cargo distinto: presidente, tesorero y secretario" };
   }
 
-  await prisma.$transaction(async (tx) => {
+  const bolsa = await prisma.$transaction(async (tx) => {
     // Cada responsable es un Usuario (cuenta única por DNI). Si ya existe se reutiliza
     // tal cual: no se cambian su nombre ni su contraseña.
     const usuarios: Awaited<ReturnType<typeof tx.usuario.create>>[] = [];
@@ -65,7 +67,7 @@ export async function crearBolsaAction(input: CrearBolsaInput): Promise<FormResu
       );
     }
 
-    await tx.bolsa.create({
+    return tx.bolsa.create({
       data: {
         nombre: data.nombre,
         colegio: data.colegio,
@@ -84,6 +86,9 @@ export async function crearBolsaAction(input: CrearBolsaInput): Promise<FormResu
       },
     });
   });
+
+  // Registra la bolsa y sus 3 responsables en el contrato bolsa-fondo (testnet).
+  after(() => sincronizarBolsa(bolsa.id));
 
   redirect("/admin");
 }

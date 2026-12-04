@@ -2,6 +2,7 @@
 
 import { prisma } from "@/lib/prisma";
 import { anclarRegistro, appendRegistro } from "@/lib/registro";
+import { sincronizarBolsa } from "@/lib/contrato";
 import { generateComprobanteCode } from "@/lib/crypto";
 import { getSession } from "@/lib/session";
 import { getFamiliaConEstudiantes, getNombreResponsable } from "@/lib/queries";
@@ -68,6 +69,7 @@ export async function aportarAction(input: AportarInput): Promise<FormResult> {
   });
 
   after(() => anclarRegistro(registroId));
+  after(() => sincronizarBolsa(session.bolsaId));
 
   revalidatePath("/inicio");
   return { ok: true };
@@ -154,6 +156,7 @@ export async function confirmarEfectivoAction(aporteId: string): Promise<FormRes
   });
 
   after(() => anclarRegistro(registroId));
+  after(() => sincronizarBolsa(session.bolsaId));
 
   revalidatePath("/comite/efectivo");
   revalidatePath("/comite/crm");
