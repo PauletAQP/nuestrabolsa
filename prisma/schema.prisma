@@ -343,3 +343,15 @@ model Recordatorio {
   @@index([bolsaId, familiaId])
   @@map("recordatorios")
 }
+
+/// Archivos privados (acta, foto de DNI, cotización). Se guardan en la base porque
+/// el disco de Vercel es de solo lectura; solo se sirven con un enlace firmado temporal.
+model Archivo {
+  id          String   @id
+  tipo        String
+  datos       Bytes
+  subidoPorId String?  @map("subido_por_id")
+  createdDate DateTime @default(now()) @map("created_date")
+
+  @@map("archivos")
+}
