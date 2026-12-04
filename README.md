@@ -53,7 +53,11 @@ Todo se ancla en **Stellar testnet** (nunca mainnet). Cualquiera puede comprobar
 | Qué | Dirección | Explorador |
 | --- | --- | --- |
 | Cuenta de la app en testnet | `PENDIENTE` | `https://stellar.expert/explorer/testnet/account/PENDIENTE` |
-| ID del contrato | `PENDIENTE` | `PENDIENTE` |
+| Contrato `bolsa-fondo` | `CDUNBRROSVYM2OYBO2J7A7Y3Y3VSDGV4G74XLP54E7HTNJV5I5VOCEO7` | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CDUNBRROSVYM2OYBO2J7A7Y3Y3VSDGV4G74XLP54E7HTNJV5I5VOCEO7) |
+| Token SOLES de prueba | `CBZZ5MCF5UCZVWYVRVWAGPVUBTC6H4PQ7SN6CY4NXTLYJ5VIISZIHZ7S` | [stellar.expert](https://stellar.expert/explorer/testnet/contract/CBZZ5MCF5UCZVWYVRVWAGPVUBTC6H4PQ7SN6CY4NXTLYJ5VIISZIHZ7S) |
+| Admin del contrato | `GBKAZFODCOL2GTXIIS36EHD5RFTDBEX7IYNFDO7EG2EJFMO554OQMPUT` | [stellar.expert](https://stellar.expert/explorer/testnet/account/GBKAZFODCOL2GTXIIS36EHD5RFTDBEX7IYNFDO7EG2EJFMO554OQMPUT) |
+
+El contrato se despliega con `pnpm contrato:deploy` (compila, emite el token SOLES de prueba, despliega e inicializa). Después, copiar el ID que imprime a `BOLSA_FONDO_CONTRACT_ID` (en `.env` y en Vercel). Si testnet se reinicia, basta con volver a ejecutarlo y actualizar esta tabla.
 
 ## Arquitectura
 
