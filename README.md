@@ -160,6 +160,11 @@ pnpm lint && pnpm build         # linting y build de producción
 cd contracts/bolsa-fondo && cargo test   # 14 pruebas del contrato Soroban
 ```
 
+## Uso de IA y código previo
+
+- **Código previo:** Ninguno. Todo el proyecto, incluyendo la aplicación web en Next.js, el esquema de base de datos, los scripts de anclaje en Horizon y el contrato inteligente `bolsa-fondo` en Soroban/Rust, fue diseñado y desarrollado desde cero para **Stellar Codember Perú 2026**.
+- **Uso de IA:** Se utilizó **Claude** como asistente de desarrollo para apoyar en la generación de código repetitivo (boilerplate), redacción de pruebas unitarias (Vitest y `cargo test`), depuración y revisión de documentación. Toda la arquitectura, lógica de negocio, reglas de seguridad y validación final fueron definidas y verificadas por el equipo.
+
 ## Equipo
 
 | Integrante | GitHub |
