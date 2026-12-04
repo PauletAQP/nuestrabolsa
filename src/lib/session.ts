@@ -1,11 +1,9 @@
 import "server-only";
 import { SignJWT, jwtVerify } from "jose";
+import { sessionSecret } from "@/lib/secret";
 import { cookies } from "next/headers";
 
 const COOKIE_NAME = "nb_session";
-const secret = new TextEncoder().encode(
-  process.env.SESSION_SECRET ?? "dev-secret-change-in-production-please-use-a-long-random-string-32chars"
-);
 
 /**
  * Toda sesión pertenece a un Usuario (identidad única por DNI).
@@ -24,7 +22,7 @@ export async function createSession(payload: SessionPayload) {
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("30d")
-    .sign(secret);
+    .sign(sessionSecret());
 
   const store = await cookies();
   store.set(COOKIE_NAME, token, {
@@ -41,7 +39,7 @@ export async function getSession(): Promise<SessionPayload | null> {
   const token = store.get(COOKIE_NAME)?.value;
   if (!token) return null;
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, sessionSecret());
     return payload as unknown as SessionPayload;
   } catch {
     return null;

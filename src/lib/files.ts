@@ -1,11 +1,9 @@
 import "server-only";
 import { randomUUID } from "crypto";
 import { SignJWT, jwtVerify } from "jose";
+import { sessionSecret } from "@/lib/secret";
 import { prisma } from "@/lib/prisma";
 
-const secret = new TextEncoder().encode(
-  process.env.SESSION_SECRET ?? "dev-secret-change-in-production-please-use-a-long-random-string-32chars"
-);
 
 const ALLOWED_TYPES: Record<string, string> = {
   "image/png": "png",
@@ -43,12 +41,12 @@ export async function signFileToken(fileId: string, ttlSeconds = 300): Promise<s
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime(Math.floor(Date.now() / 1000) + ttlSeconds)
-    .sign(secret);
+    .sign(sessionSecret());
 }
 
 export async function verifyFileToken(token: string): Promise<string | null> {
   try {
-    const { payload } = await jwtVerify(token, secret);
+    const { payload } = await jwtVerify(token, sessionSecret());
     return (payload.fileId as string) ?? null;
   } catch {
     return null;
