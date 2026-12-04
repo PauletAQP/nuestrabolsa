@@ -12,7 +12,8 @@
     "test": "vitest run",
     "stellar:setup": "tsx --env-file=.env scripts/stellar-setup.ts",
     "stellar:anclar-pendientes": "tsx --env-file=.env scripts/stellar-anclar-pendientes.ts",
-    "contrato:deploy": "bash contracts/bolsa-fondo/desplegar-testnet.sh"
+    "contrato:deploy": "bash contracts/bolsa-fondo/desplegar-testnet.sh",
+    "contrato:recorrido": "bash contracts/bolsa-fondo/recorrido-testnet.sh"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

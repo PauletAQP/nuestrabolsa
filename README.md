@@ -72,7 +72,7 @@ Además, la arquitectura separa la usabilidad de la verificabilidad: las familia
 
 ## Límites conocidos
 
-- **El contrato Soroban aún no se invoca desde el flujo web.** `bolsa-fondo` está desplegado, inicializado y cubierto por 14 tests en Rust, pero hoy la regla 3 de 3 la ejecuta el backend y la web enlaza al contrato en el explorador. Conectar cada aprobación de Next.js con una llamada directa al contrato es el siguiente paso.
+- **El contrato Soroban aún no se invoca desde el flujo web.** `bolsa-fondo` está desplegado, inicializado y cubierto por 14 tests en Rust, pero hoy la regla 3 de 3 la ejecuta el backend y la web enlaza al contrato en el explorador. Conectar cada aprobación de Next.js con una llamada directa al contrato es el siguiente paso. Mientras tanto, [docs/pruebas-testnet.md](docs/pruebas-testnet.md) muestra un recorrido completo del contrato en testnet (depósito, 3 aprobaciones, pago, rechazo e intentos bloqueados) con el enlace de cada transacción.
 - **Dinero y pagos simulados.** Los `SOLES` en Soroban son un token de prueba y las pasarelas (Yape, Plin, tarjeta) operan en modo demostración. En un piloto real, el dinero fiduciario viviría en una cuenta bancaria mancomunada o de un tesorero auditado por la plataforma; la rampa fiat en mainnet queda fuera de esta etapa.
 - **Anclaje asíncrono con fallback.** Si Horizon falla o hay demoras de red, el movimiento se guarda primero en PostgreSQL para no frenar la operación y queda pendiente de anclaje hasta ejecutar `pnpm stellar:anclar-pendientes`.
 - **Reinicios de testnet.** Stellar testnet se resetea periódicamente; tras cada reinicio es necesario volver a correr los scripts de despliegue y actualizar las direcciones.
@@ -149,6 +149,7 @@ Para habilitar el anclaje y desplegar el contrato en Stellar testnet:
 ```bash
 pnpm stellar:setup              # crea y fondea cuenta de anclaje; copiar clave a STELLAR_SECRET
 pnpm contrato:deploy            # emite SOLES, despliega e inicializa bolsa-fondo; copiar ID a BOLSA_FONDO_CONTRACT_ID
+pnpm contrato:recorrido         # recorre el contrato en testnet y regenera docs/pruebas-testnet.md
 pnpm stellar:anclar-pendientes  # reintenta el anclaje de movimientos pendientes
 ```
 
