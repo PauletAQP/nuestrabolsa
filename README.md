@@ -7,7 +7,7 @@ Un fondo común para promociones escolares donde **ningún retiro sale sin la ap
 | | |
 |---|---|
 | App en vivo | [nuestrabolsa.vercel.app](https://nuestrabolsa.vercel.app) |
-| Video (3 min) | `[PEGAR ENLACE]` |
+| Video (3 min) | https://youtu.be/REKr3r1Z_kM |
 | Repositorio | [github.com/PauletAQP/nuestrabolsa](https://github.com/PauletAQP/nuestrabolsa) |
 
 ## El mecanismo
