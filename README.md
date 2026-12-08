@@ -82,6 +82,32 @@ Además, la arquitectura separa la usabilidad de la verificabilidad: las familia
 - **Anclaje asíncrono con fallback.** Si Horizon falla o hay demoras de red, el movimiento se guarda primero en PostgreSQL para no frenar la operación y queda pendiente de anclaje hasta ejecutar `pnpm stellar:anclar-pendientes`.
 - **Reinicios de testnet.** Stellar testnet se resetea periódicamente; tras cada reinicio es necesario volver a correr los scripts de despliegue y actualizar las direcciones.
 
+## Seguridad: quién controla cada llave
+
+| Llave | Qué puede hacer | Qué **no** puede hacer | Si se compromete hoy (testnet) |
+|---|---|---|---|
+| **Admin del contrato** (`STELLAR_FONDO_ADMIN_SECRET`) | Inicializar el contrato una vez y registrar bolsas nuevas con sus 3 responsables | Mover fondos, aprobar pagos, cambiar los responsables de una bolsa que ya existe | El atacante podría crear bolsas falsas, pero no tocar el dinero de las existentes |
+| **Responsables del comité** (3 por bolsa) | Proponer, aprobar y rechazar pagos de **su** bolsa | Aprobar dos veces, aprobar en otra bolsa, proponer más que el saldo libre | Con una sola llave no se libera nada: un pago necesita las 3 firmas |
+| **Emisor del token `SOLES`** (`STELLAR_SOLES_EMISOR_SECRET`) | Acuñar SOLES de prueba y depositarlos en una bolsa (así se reflejan los aportes) | Retirar fondos del contrato | Podría inflar saldos con depósitos falsos, pero no sacar dinero |
+| **Cuenta de la app** (`STELLAR_SECRET`) | Anclar las huellas SHA-256 en el `memo` y servir de semilla para las cuentas de los responsables | — | **Riesgo principal:** hoy controla las 3 firmas de cada bolsa (ver abajo) |
+
+Reglas que el contrato garantiza sin depender del servidor: 3 aprobaciones distintas para liberar un pago, reserva del monto al proponer, vencimiento a los 7 días que cualquiera puede ejecutar, y un rechazo que anula el pago. No tiene función de actualización: el código desplegado no se puede cambiar.
+
+**Lo que falta resolver.** En esta versión, la app deriva las llaves de los 3 responsables desde `STELLAR_SECRET` y firma por ellos, para que nadie tenga que manejar una wallet. Es aceptable para una demo en testnet, pero anula el contrapeso: quien comprometa el servidor tiene las 3 firmas. El siguiente sprint (ver *Hoja de ruta*) quita esa custodia. Además, las llaves de administración pasan a una cuenta multisig con rotación diferida (timelock), para que comprometer una sola llave no baste.
+
+La lógica tributaria y regulatoria (comprobantes, custodia del dinero fiduciario) queda fuera del contrato a propósito.
+
+## Hoja de ruta
+
+**Sprint de 30 días (testnet).** Cada entregable con repositorio público, demo y transacciones verificables en stellar.expert:
+
+1. **Firma sin custodia.** Cada responsable firma con su propia llave (passkey sobre una smart account de Soroban), sin instalar una wallet. La app deja de guardar o derivar llaves de responsables.
+2. **El contrato como fuente de verdad.** El orden se invierte: primero se ejecuta en el contrato y, si la transacción se confirma, PostgreSQL refleja el resultado. La interfaz muestra el estado leído de la cadena.
+3. **Gobernanza de las llaves de administración.** Admin y emisor pasan a una cuenta multisig. El contrato agrega rotación de admin y reemplazo de un responsable comprometido, ambos con timelock y con la aprobación de los demás responsables.
+4. **Umbral configurable (M de N)** por bolsa, para comités de distinto tamaño, con sus pruebas en `cargo test`.
+
+**Visión de producción (mainnet).** Los usuarios son comités de promoción escolar y APAFAs en Perú, empezando con colegios piloto. Para llegar ahí faltan: reemplazar `SOLES` de prueba por un activo real (USDC o una stablecoin en soles a través de un anchor), integrar una rampa fiat por SEP-24, hacer una auditoría externa del contrato y definir el marco de custodia del dinero fiduciario con una entidad regulada.
+
 ## Stack
 
 | Pieza | Elección |

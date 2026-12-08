@@ -196,8 +196,9 @@ $RECHAZOS
 - Proponer un pago **reserva** el monto: no se pueden proponer pagos que superen el saldo libre.
 - Un rechazo anula el pago y devuelve lo reservado al saldo disponible.
 
-La web de Nuestra Bolsa todavía no invoca este contrato (ver «Límites conocidos» en el README);
-este recorrido muestra que la regla 3 de 3 funciona on-chain de forma independiente.
+Este recorrido invoca el contrato directamente, sin pasar por la web, para mostrar que la regla 3 de 3
+se cumple on-chain por sí sola. La web de Nuestra Bolsa usa el mismo contrato en cada aporte y decisión
+del comité (ver «Cómo funciona» en el README).
 
 Para repetirlo: \`pnpm contrato:recorrido\`.
 EOF
