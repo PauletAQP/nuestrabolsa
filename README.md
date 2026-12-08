@@ -28,7 +28,7 @@ Este mecanismo no depende del tipo de evento escolar. Lo que está calibrado par
 
 Cada año, miles de familias en Perú juntan por Yape o en efectivo el dinero de la fiesta, el viaje o el anuario de la promoción. En casi todos los casos, el fondo vive en la cuenta o el celular de **una sola persona**, y el resto tiene que confiar sin poder auditar nada.
 
-Solo en 2025 se registraron **más de 2.500 denuncias** contra tesoreros de promociones escolares (Infobae, 24/12/2025). Aunque son denuncias y no condenas, el patrón se repite: un responsable mueve el dinero sin contrapeso, las familias solo ven capturas de WhatsApp y, ante un reclamo, no existe un historial inmutable.
+Solo en 2025, la Defensa Pública del Ministerio de Justicia registró **más de 2.500 denuncias** vinculadas a situaciones de este tipo (Panamericana, diciembre de 2025). Son denuncias y no condenas, y la cifra no se limita a tesoreros de promociones, pero el patrón se repite: un responsable mueve el dinero sin contrapeso, las familias solo ven capturas de WhatsApp y, ante un reclamo, no existe un historial inmutable.
 
 El sistema debía hacer innecesaria esa confianza ciega: **el dinero de un grupo no puede depender de la honestidad unilateral de quien custodia la cuenta.**
 
@@ -80,6 +80,10 @@ Además, la arquitectura separa la usabilidad de la verificabilidad: las familia
 - **El pago sale como quema de SOLES.** Con la tercera firma, el contrato envía los SOLES al emisor del token, lo que representa que el dinero salió del fondo hacia el proveedor (que cobra en soles, fuera de la cadena).
 - **Dinero y pagos simulados.** Los `SOLES` en Soroban son un token de prueba y las pasarelas (Yape, Plin, tarjeta) operan en modo demostración. En un piloto real, el dinero fiduciario viviría en una cuenta bancaria mancomunada o de un tesorero auditado por la plataforma; la rampa fiat en mainnet queda fuera de esta etapa.
 - **Anclaje asíncrono con fallback.** Si Horizon falla o hay demoras de red, el movimiento se guarda primero en PostgreSQL para no frenar la operación y queda pendiente de anclaje hasta ejecutar `pnpm stellar:anclar-pendientes`.
+- **Aportes digitales confirmados al instante.** Un aporte por Yape, Plin o tarjeta se marca como confirmado con el monto que envía el cliente, sin que un responsable lo verifique contra la cuenta que recibe el dinero.
+- **Nombres en el registro público.** El texto de cada movimiento en `/b/[código]/registro` incluye el nombre del padre o madre y el del estudiante, que es menor de edad. Como ese texto entra en el hash de la cadena, corregirlo exige regenerar el registro con un formato seudónimo.
+- **Escrituras simultáneas al registro.** Dos movimientos de la misma bolsa al mismo tiempo leen la misma última secuencia y uno falla por la restricción única `(bolsaId, secuencia)`.
+- **Sin reemplazo de responsables ni rotación del admin.** Si un responsable pierde su llave, el contrato no permite reemplazarlo, y la llave admin del contrato es una sola.
 - **Reinicios de testnet.** Stellar testnet se resetea periódicamente; tras cada reinicio es necesario volver a correr los scripts de despliegue y actualizar las direcciones.
 
 ## Seguridad: quién controla cada llave
@@ -93,7 +97,7 @@ Además, la arquitectura separa la usabilidad de la verificabilidad: las familia
 
 Reglas que el contrato garantiza sin depender del servidor: 3 aprobaciones distintas para liberar un pago, reserva del monto al proponer, vencimiento a los 7 días que cualquiera puede ejecutar, y un rechazo que anula el pago. No tiene función de actualización: el código desplegado no se puede cambiar.
 
-**Lo que falta resolver.** En esta versión, la app deriva las llaves de los 3 responsables desde `STELLAR_SECRET` y firma por ellos, para que nadie tenga que manejar una wallet. Es aceptable para una demo en testnet, pero anula el contrapeso: quien comprometa el servidor tiene las 3 firmas. El siguiente sprint (ver *Hoja de ruta*) quita esa custodia. Además, las llaves de administración pasan a una cuenta multisig con rotación diferida (timelock), para que comprometer una sola llave no baste.
+**Lo que falta resolver.** En esta versión, la app deriva las llaves de los 3 responsables desde `STELLAR_SECRET` y firma por ellos, para que nadie tenga que manejar una wallet. Es aceptable para una demo en testnet, pero anula el contrapeso: quien comprometa el servidor tiene las 3 firmas. El siguiente sprint (ver *Hoja de ruta*) quita esa custodia, agrega el reemplazo de responsables con un timelock de 72 horas y pasa las llaves de administración a una cuenta multisig 2 de 3 con rotación diferida, para que comprometer una sola llave no baste.
 
 La lógica tributaria y regulatoria (comprobantes, custodia del dinero fiduciario) queda fuera del contrato a propósito.
 
@@ -101,12 +105,11 @@ La lógica tributaria y regulatoria (comprobantes, custodia del dinero fiduciari
 
 **Sprint de 30 días (testnet).** Cada entregable con repositorio público, demo y transacciones verificables en stellar.expert:
 
-1. **Firma sin custodia.** Cada responsable firma con su propia llave (passkey sobre una smart account de Soroban), sin instalar una wallet. La app deja de guardar o derivar llaves de responsables.
-2. **El contrato como fuente de verdad.** El orden se invierte: primero se ejecuta en el contrato y, si la transacción se confirma, PostgreSQL refleja el resultado. La interfaz muestra el estado leído de la cadena.
-3. **Gobernanza de las llaves de administración.** Admin y emisor pasan a una cuenta multisig. El contrato agrega rotación de admin y reemplazo de un responsable comprometido, ambos con timelock y con la aprobación de los demás responsables.
-4. **Umbral configurable (M de N)** por bolsa, para comités de distinto tamaño, con sus pruebas en `cargo test`.
+1. **Aportes que cuentan solo una vez confirmados y registro público sin nombres.** Un aporte digital queda pendiente hasta que un responsable lo confirma contra la cuenta que recibe el dinero, y recién entonces se deposita en `bolsa-fondo`. El registro público muestra códigos seudónimos en lugar de nombres, y las escrituras simultáneas al registro se serializan.
+2. **El contrato como fuente de verdad, firmado con la llave de cada responsable.** Primero se ejecuta en el contrato y, si la transacción se confirma, PostgreSQL refleja el resultado; la app lee saldo, reservas y estado de los pagos desde la cadena. Cada responsable firma con su propia wallet (Freighter; passkey como meta adicional) y la app deja de derivar o guardar sus llaves.
+3. **Recuperación de llaves, gobierno del admin con timelock y sesiones de prueba con comités reales.** Dos responsables pueden proponer reemplazar al tercero; el cambio rige recién a las 72 horas, el responsable saliente puede cancelarlo en ese plazo y, al ejecutarse, se anulan los pagos pendientes. La rotación del admin sigue el mismo flujo diferido, y el admin y el emisor de `SOLES` pasan a una cuenta multisig 2 de 3. Además, 2 o 3 comités de padres reales recorren el flujo completo en testnet, firmando con sus propias wallets, en sesiones grabadas con su consentimiento, con tokens de prueba y datos ficticios; los hallazgos se publican en un informe en el repositorio.
 
-**Visión de producción (mainnet).** Los usuarios son comités de promoción escolar y APAFAs en Perú, empezando con colegios piloto. Para llegar ahí faltan: reemplazar `SOLES` de prueba por un activo real (USDC o una stablecoin en soles a través de un anchor), integrar una rampa fiat por SEP-24, hacer una auditoría externa del contrato y definir el marco de custodia del dinero fiduciario con una entidad regulada.
+**Visión de producción (mainnet).** Los usuarios son comités de promoción escolar y APAFAs en Perú, empezando con salones piloto cuando se reanuden las clases en marzo. Para llegar ahí faltan: reemplazar `SOLES` de prueba por un activo real (USDC o una stablecoin en soles a través de un anchor), integrar una rampa fiat por SEP-24, hacer una auditoría externa del contrato y definir el marco de custodia del dinero fiduciario con una entidad regulada.
 
 ## Stack
 

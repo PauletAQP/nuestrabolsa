@@ -44,7 +44,7 @@ Versión 1.0 · 24 de noviembre de 2026
 - La recuperación de contraseña usa un código único por familia, también guardado como huella, y se regenera cada vez que se usa.
 - Las fotos de DNI, el acta y los comprobantes se guardan en almacenamiento privado y solo se abren con enlaces firmados temporales.
 - Todas las entidades tienen reglas de acceso cerradas: la lectura y escritura ocurren únicamente en el servidor, con validación previa de quién es el responsable.
-- La vista pública de la bolsa no muestra celulares, DNIs ni datos personales de las familias.
+- La vista pública de la bolsa no muestra celulares ni DNIs. El registro público todavía incluye los nombres de familias y estudiantes en el texto de cada movimiento; pasar a códigos seudónimos es parte del siguiente sprint (ver «Límites conocidos» en el README).
 
 ## 6. Pantallas
 
